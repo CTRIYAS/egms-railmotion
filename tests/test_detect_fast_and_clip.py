@@ -192,11 +192,12 @@ def test_inventory_and_track_summary(tmp_path, segs):
                     ("EGMS_L2b_015_0288_IW1_VV_2020_2025_1", 4_200_100),
                     ("EGMS_L2b_015_0290_IW1_VV_2020_2025_1", 4_260_000)]:
         clip_zip(_write_zip(tmp_path, name, x, 2_850_000), segs, 100.0, cache)
-    inv = inventory(cache, segs, 100.0)
+    zips = sorted(tmp_path.glob("*.zip"))
+    inv = inventory(cache, segs, 100.0, zips)
     assert len(inv) == 3 and (inv.points > 0).sum() == 2
     clip_zip(_write_zip(tmp_path, "EGMS_L2b_088_0289_IW3_VV_2020_2025_1", 4_270_000, 2_850_000),
              segs, 100.0, cache)                      # a track whose only ZIP misses the corridor
-    inv = inventory(cache, segs, 100.0)
+    inv = inventory(cache, segs, 100.0, sorted(tmp_path.glob("*.zip")))
     ts = track_summary(inv).set_index("track")
     assert ts.loc[15, "files_in_corridor"] == 2 and ts.loc[15, "files_empty"] == 1
     assert ts.loc[15, "points"] == inv.points.sum()

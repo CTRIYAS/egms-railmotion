@@ -50,6 +50,9 @@ def point_evidence(meta: pd.DataFrame, det: pd.DataFrame, r_nb=50, d_nb=60, r_ge
     return df
 
 
+CAND_COLS = ("max_strength", "median_dv", "date_spread_d", "nb_agree", "geo_agree")
+
+
 def segment_table(pe: pd.DataFrame) -> pd.DataFrame:
     g = pe.groupby("seg_id")
     seg = pd.DataFrame({
@@ -60,6 +63,8 @@ def segment_table(pe: pd.DataFrame) -> pd.DataFrame:
     })
     seg["cand_share"] = seg.n_cand / seg.n_points
     c = pe[pe.candidate]
+    for col in CAND_COLS:            # always present, NaN where a segment has no candidates
+        seg[col] = np.nan
     if not c.empty:
         gc = c.groupby("seg_id")
         seg["max_strength"] = gc.strength.max()          # Rank A input
@@ -72,8 +77,16 @@ def segment_table(pe: pd.DataFrame) -> pd.DataFrame:
 
 
 def rank(seg: pd.DataFrame) -> pd.DataFrame:
-    """Rank A = detector only. Rank B = detector + evidence (fixed rule, v1)."""
+    """Rank A = detector only. Rank B = detector + evidence (fixed rule, v1).
+    Returns an empty frame (with score/rank columns) when there is nothing to rank."""
     s = seg.copy()
+    for col in CAND_COLS + ("cand_share",):
+        if col not in s:
+            s[col] = np.nan
+    if s.empty:
+        for col in ("score_A", "score_B", "rank_A", "rank_B"):
+            s[col] = pd.Series(dtype=float)
+        return s
     s["score_A"] = s.max_strength.fillna(0)
     pct = lambda x: x.rank(pct=True).fillna(0)
     evid = (pct(s.cand_share) + s.nb_agree.fillna(0) + s.geo_agree.fillna(0)) / 3

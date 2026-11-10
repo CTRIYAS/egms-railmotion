@@ -157,6 +157,8 @@ def interval_velocity(dates, y):
     y = np.asarray(y, dtype=float)
     ok = np.isfinite(y)
     d, v = dates[ok], y[ok]
+    if len(v) < 2:                       # all-missing or single observation
+        return pd.DatetimeIndex([]), np.array([], dtype=float)
     dt = np.diff((d - d[0]).days.values) / YEAR
     vel = np.diff(v) / dt
     mid = d[:-1] + (d[1:] - d[:-1]) / 2
@@ -170,7 +172,7 @@ def pelt_breaks(dates, y, pen=None, min_size=15):
     import ruptures as rpt
 
     mid, vel = interval_velocity(dates, y)
-    if len(vel) < 2 * min_size:
+    if len(vel) < 2 * min_size or not np.isfinite(vel).all():
         return []
     if pen is None:
         pen = 3 * np.log(len(vel)) * np.var(vel)
