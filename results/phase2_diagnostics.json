@@ -1,0 +1,636 @@
+{
+ "D1_timing": {
+  "15": {
+   "orbit": "ASC",
+   "allowed_months": 48,
+   "candidates": {
+    "n": 8117,
+    "top": [
+     {
+      "month": "2021-06",
+      "count": 465,
+      "share": 0.0573
+     },
+     {
+      "month": "2025-05",
+      "count": 406,
+      "share": 0.05
+     },
+     {
+      "month": "2024-07",
+      "count": 316,
+      "share": 0.0389
+     }
+    ],
+    "uniform_share": 0.0208,
+    "concentration_ratio": 2.75
+   },
+   "non_candidates": {
+    "n": 23692,
+    "top": [
+     {
+      "month": "2021-06",
+      "count": 3085,
+      "share": 0.1302
+     },
+     {
+      "month": "2025-05",
+      "count": 2602,
+      "share": 0.1098
+     },
+     {
+      "month": "2021-08",
+      "count": 681,
+      "share": 0.0287
+     }
+    ],
+    "uniform_share": 0.0208,
+    "concentration_ratio": 6.25
+   }
+  },
+  "66": {
+   "orbit": "DSC",
+   "allowed_months": 48,
+   "candidates": {
+    "n": 10857,
+    "top": [
+     {
+      "month": "2021-06",
+      "count": 804,
+      "share": 0.0741
+     },
+     {
+      "month": "2025-05",
+      "count": 545,
+      "share": 0.0502
+     },
+     {
+      "month": "2025-02",
+      "count": 332,
+      "share": 0.0306
+     }
+    ],
+    "uniform_share": 0.0208,
+    "concentration_ratio": 3.55
+   },
+   "non_candidates": {
+    "n": 30136,
+    "top": [
+     {
+      "month": "2021-06",
+      "count": 3869,
+      "share": 0.1284
+     },
+     {
+      "month": "2025-05",
+      "count": 3281,
+      "share": 0.1089
+     },
+     {
+      "month": "2021-07",
+      "count": 1033,
+      "share": 0.0343
+     }
+    ],
+    "uniform_share": 0.0208,
+    "concentration_ratio": 6.16
+   }
+  },
+  "88": {
+   "orbit": "ASC",
+   "allowed_months": 48,
+   "candidates": {
+    "n": 9624,
+    "top": [
+     {
+      "month": "2021-06",
+      "count": 615,
+      "share": 0.0639
+     },
+     {
+      "month": "2025-05",
+      "count": 387,
+      "share": 0.0402
+     },
+     {
+      "month": "2024-09",
+      "count": 325,
+      "share": 0.0338
+     }
+    ],
+    "uniform_share": 0.0208,
+    "concentration_ratio": 3.07
+   },
+   "non_candidates": {
+    "n": 24578,
+    "top": [
+     {
+      "month": "2021-06",
+      "count": 3350,
+      "share": 0.1363
+     },
+     {
+      "month": "2025-05",
+      "count": 2405,
+      "share": 0.0979
+     },
+     {
+      "month": "2021-08",
+      "count": 654,
+      "share": 0.0266
+     }
+    ],
+    "uniform_share": 0.0208,
+    "concentration_ratio": 6.54
+   }
+  },
+  "139": {
+   "orbit": "DSC",
+   "allowed_months": 48,
+   "candidates": {
+    "n": 9002,
+    "top": [
+     {
+      "month": "2021-06",
+      "count": 592,
+      "share": 0.0658
+     },
+     {
+      "month": "2025-05",
+      "count": 456,
+      "share": 0.0507
+     },
+     {
+      "month": "2024-09",
+      "count": 312,
+      "share": 0.0347
+     }
+    ],
+    "uniform_share": 0.0208,
+    "concentration_ratio": 3.16
+   },
+   "non_candidates": {
+    "n": 24557,
+    "top": [
+     {
+      "month": "2021-06",
+      "count": 3457,
+      "share": 0.1408
+     },
+     {
+      "month": "2025-05",
+      "count": 3008,
+      "share": 0.1225
+     },
+     {
+      "month": "2021-08",
+      "count": 679,
+      "share": 0.0276
+     }
+    ],
+    "uniform_share": 0.0208,
+    "concentration_ratio": 6.76
+   }
+  }
+ },
+ "D2_coincidence": {
+  "15": [
+   {
+    "month": "2021-06",
+    "share_own": 0.0573,
+    "other_tracks": {
+     "66": {
+      "same_orbit": false,
+      "share": 0.0741
+     },
+     "88": {
+      "same_orbit": true,
+      "share": 0.0639
+     },
+     "139": {
+      "same_orbit": false,
+      "share": 0.0658
+     }
+    }
+   },
+   {
+    "month": "2025-05",
+    "share_own": 0.05,
+    "other_tracks": {
+     "66": {
+      "same_orbit": false,
+      "share": 0.0502
+     },
+     "88": {
+      "same_orbit": true,
+      "share": 0.0402
+     },
+     "139": {
+      "same_orbit": false,
+      "share": 0.0507
+     }
+    }
+   },
+   {
+    "month": "2024-07",
+    "share_own": 0.0389,
+    "other_tracks": {
+     "66": {
+      "same_orbit": false,
+      "share": 0.0299
+     },
+     "88": {
+      "same_orbit": true,
+      "share": 0.0327
+     },
+     "139": {
+      "same_orbit": false,
+      "share": 0.0164
+     }
+    }
+   }
+  ],
+  "66": [
+   {
+    "month": "2021-06",
+    "share_own": 0.0741,
+    "other_tracks": {
+     "15": {
+      "same_orbit": false,
+      "share": 0.0573
+     },
+     "88": {
+      "same_orbit": false,
+      "share": 0.0639
+     },
+     "139": {
+      "same_orbit": true,
+      "share": 0.0658
+     }
+    }
+   },
+   {
+    "month": "2025-05",
+    "share_own": 0.0502,
+    "other_tracks": {
+     "15": {
+      "same_orbit": false,
+      "share": 0.05
+     },
+     "88": {
+      "same_orbit": false,
+      "share": 0.0402
+     },
+     "139": {
+      "same_orbit": true,
+      "share": 0.0507
+     }
+    }
+   },
+   {
+    "month": "2025-02",
+    "share_own": 0.0306,
+    "other_tracks": {
+     "15": {
+      "same_orbit": false,
+      "share": 0.0181
+     },
+     "88": {
+      "same_orbit": false,
+      "share": 0.0207
+     },
+     "139": {
+      "same_orbit": true,
+      "share": 0.018
+     }
+    }
+   }
+  ],
+  "88": [
+   {
+    "month": "2021-06",
+    "share_own": 0.0639,
+    "other_tracks": {
+     "15": {
+      "same_orbit": true,
+      "share": 0.0573
+     },
+     "66": {
+      "same_orbit": false,
+      "share": 0.0741
+     },
+     "139": {
+      "same_orbit": false,
+      "share": 0.0658
+     }
+    }
+   },
+   {
+    "month": "2025-05",
+    "share_own": 0.0402,
+    "other_tracks": {
+     "15": {
+      "same_orbit": true,
+      "share": 0.05
+     },
+     "66": {
+      "same_orbit": false,
+      "share": 0.0502
+     },
+     "139": {
+      "same_orbit": false,
+      "share": 0.0507
+     }
+    }
+   },
+   {
+    "month": "2024-09",
+    "share_own": 0.0338,
+    "other_tracks": {
+     "15": {
+      "same_orbit": true,
+      "share": 0.0357
+     },
+     "66": {
+      "same_orbit": false,
+      "share": 0.0287
+     },
+     "139": {
+      "same_orbit": false,
+      "share": 0.0347
+     }
+    }
+   }
+  ],
+  "139": [
+   {
+    "month": "2021-06",
+    "share_own": 0.0658,
+    "other_tracks": {
+     "15": {
+      "same_orbit": false,
+      "share": 0.0573
+     },
+     "66": {
+      "same_orbit": true,
+      "share": 0.0741
+     },
+     "88": {
+      "same_orbit": false,
+      "share": 0.0639
+     }
+    }
+   },
+   {
+    "month": "2025-05",
+    "share_own": 0.0507,
+    "other_tracks": {
+     "15": {
+      "same_orbit": false,
+      "share": 0.05
+     },
+     "66": {
+      "same_orbit": true,
+      "share": 0.0502
+     },
+     "88": {
+      "same_orbit": false,
+      "share": 0.0402
+     }
+    }
+   },
+   {
+    "month": "2024-09",
+    "share_own": 0.0347,
+    "other_tracks": {
+     "15": {
+      "same_orbit": false,
+      "share": 0.0357
+     },
+     "66": {
+      "same_orbit": true,
+      "share": 0.0287
+     },
+     "88": {
+      "same_orbit": false,
+      "share": 0.0338
+     }
+    }
+   }
+  ]
+ },
+ "D3_spatial_extent": {
+  "15": {
+   "month": "2021-06",
+   "segments_hit": 170,
+   "segments_with_track": 284,
+   "share_of_segments": 0.599,
+   "chainage_km_min_max": [
+    0.0,
+    70.75
+   ]
+  },
+  "66": {
+   "month": "2021-06",
+   "segments_hit": 198,
+   "segments_with_track": 284,
+   "share_of_segments": 0.697,
+   "chainage_km_min_max": [
+    0.0,
+    70.75
+   ]
+  },
+  "88": {
+   "month": "2021-06",
+   "segments_hit": 154,
+   "segments_with_track": 224,
+   "share_of_segments": 0.688,
+   "chainage_km_min_max": [
+    15.5,
+    70.75
+   ]
+  },
+  "139": {
+   "month": "2021-06",
+   "segments_hit": 199,
+   "segments_with_track": 284,
+   "share_of_segments": 0.701,
+   "chainage_km_min_max": [
+    0.0,
+    70.5
+   ]
+  }
+ },
+ "D4_calendar_month": {
+  "15": {
+   "candidates": [
+    0.0811,
+    0.0604,
+    0.0904,
+    0.0553,
+    0.112,
+    0.1167,
+    0.0883,
+    0.0844,
+    0.0768,
+    0.0722,
+    0.0824,
+    0.0801
+   ],
+   "non_candidates": [
+    0.0688,
+    0.0516,
+    0.0791,
+    0.053,
+    0.1547,
+    0.1769,
+    0.0825,
+    0.0803,
+    0.0571,
+    0.0593,
+    0.0684,
+    0.0683
+   ]
+  },
+  "66": {
+   "candidates": [
+    0.0726,
+    0.0809,
+    0.0729,
+    0.0709,
+    0.1052,
+    0.1302,
+    0.0874,
+    0.0746,
+    0.076,
+    0.0818,
+    0.072,
+    0.0754
+   ],
+   "non_candidates": [
+    0.0632,
+    0.0699,
+    0.058,
+    0.064,
+    0.1545,
+    0.1719,
+    0.0862,
+    0.0633,
+    0.0653,
+    0.0664,
+    0.0631,
+    0.0741
+   ]
+  },
+  "88": {
+   "candidates": [
+    0.0775,
+    0.0723,
+    0.0839,
+    0.0664,
+    0.1013,
+    0.1181,
+    0.0861,
+    0.0795,
+    0.0829,
+    0.0697,
+    0.0767,
+    0.0855
+   ],
+   "non_candidates": [
+    0.0609,
+    0.0555,
+    0.0701,
+    0.064,
+    0.1459,
+    0.1809,
+    0.0747,
+    0.0673,
+    0.0719,
+    0.0623,
+    0.0668,
+    0.0798
+   ]
+  },
+  "139": {
+   "candidates": [
+    0.0786,
+    0.0735,
+    0.0745,
+    0.0708,
+    0.106,
+    0.1243,
+    0.0813,
+    0.0911,
+    0.0813,
+    0.0688,
+    0.0774,
+    0.0723
+   ],
+   "non_candidates": [
+    0.0639,
+    0.0646,
+    0.0594,
+    0.0617,
+    0.1602,
+    0.1869,
+    0.077,
+    0.0725,
+    0.0681,
+    0.0627,
+    0.0591,
+    0.064
+   ]
+  }
+ },
+ "D5_station_vs_open": {
+  "station": {
+   "segments": 67,
+   "points": 50991,
+   "candidates": 11065,
+   "pooled_share": 0.217,
+   "median_segment_share": 0.2245
+  },
+  "open_line": {
+   "segments": 217,
+   "points": 89572,
+   "candidates": 26535,
+   "pooled_share": 0.2962,
+   "median_segment_share": 0.3098
+  },
+  "difference_station_minus_open": {
+   "estimate": -0.0792,
+   "ci95": [
+    -0.1028,
+    -0.0544
+   ]
+  },
+  "stations_used": [
+   "Achern",
+   "Albtalbahnhof",
+   "Appenweier",
+   "Baden-Baden",
+   "Baden-Baden Haueneberstein",
+   "Baden-Baden Rebland",
+   "Bruchhausen (bei Ettlingen)",
+   "B\u00fchl (Baden)",
+   "Ettlingen West",
+   "Karlsruhe Hauptbahnhof",
+   "Malsch",
+   "Malsch S\u00fcd",
+   "Muggensturm",
+   "Muggensturm Badesee",
+   "Offenburg",
+   "Rastatt",
+   "Renchen",
+   "Sinzheim",
+   "Sinzheim Nord"
+  ]
+ },
+ "input": {
+  "points": 140563,
+  "candidates": 37600,
+  "code_commit": "1be366f",
+  "phase1_run": "v3"
+ }
+}
