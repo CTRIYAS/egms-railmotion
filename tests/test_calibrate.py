@@ -57,3 +57,29 @@ def test_iid_far_low_and_autocorrelation_raises_far():
 def test_calibrate_deterministic():
     ts = _ts(n=50, phi=0.5)
     assert calibrate(ts, seed=7) == calibrate(ts, seed=7)
+
+
+def test_grouped_equals_pooled_detection():
+    """Per-track processing gives the same detector output as the pooled NaN-padded frame."""
+    from railmotion.calibrate import epoch_groups
+    from railmotion.detect import detect_points_fast
+    a = _ts(n=30, seed=4)
+    b = _ts(n=30, seed=5)
+    b.columns = b.columns + pd.Timedelta(days=5)          # second track, shifted epochs
+    b.index = [f"v{i}" for i in range(30)]
+    pooled = pd.concat([a, b], sort=True)
+    whole = detect_points_fast(pooled)
+    parts = pd.concat([detect_points_fast(g) for g in epoch_groups(pooled)]).loc[whole.index]
+    assert len(list(epoch_groups(pooled))) == 2
+    assert (whole.break_date - parts.break_date).abs().max() < pd.Timedelta(seconds=1)
+    for c in ["delta_v", "dBIC", "sigma", "v_linear"]:
+        np.testing.assert_allclose(whole[c].astype(float), parts[c].astype(float), rtol=1e-7, atol=1e-7)
+
+
+def test_calibrate_on_pooled_input():
+    a = _ts(n=40, seed=6)
+    b = _ts(n=40, seed=7)
+    b.columns = b.columns + pd.Timedelta(days=5)
+    b.index = [f"v{i}" for i in range(40)]
+    res = calibrate(pd.concat([a, b], sort=True), seed=0)
+    assert res["n_series"] == 80 and res["n_epoch_groups"] == 2

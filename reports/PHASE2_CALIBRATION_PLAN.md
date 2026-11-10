@@ -33,3 +33,6 @@ All 100 m corridor points of the Phase 1 run (140,563), each track on its own ep
 - The nulls inherit each point's fitted trend/seasonal signal; a real break leaks into the fitted trend and residuals, which slightly inflates residual variance and autocorrelation (conservative for FAR).
 - Block bootstrap with fixed block length preserves only dependence shorter than the block (10 epochs ≈ 60–120 days).
 - Spatially correlated noise (atmosphere, reference effects) is not modelled; it matters for the evidence scores, not for single-point FAR.
+
+## Implementation note (added after the first attempt, before any result was seen)
+The first run on the pooled 140,563 × 795-epoch frame (four tracks, NaN-padded) exhausted Colab RAM and crashed without output. `calibrate` now processes each epoch group (≈ one track) separately on its own epochs. The method, nulls, thresholds and seed are unchanged; the detector output is identical to pooled processing (`tests/test_calibrate.py::test_grouped_equals_pooled_detection`). Random draws differ from a hypothetical pooled run only through the order in which groups consume the seeded generator.

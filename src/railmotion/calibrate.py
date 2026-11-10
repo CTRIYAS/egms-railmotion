@@ -98,25 +98,43 @@ def far_table(det: pd.DataFrame, thresholds=(10, 30, 50, 100), min_dv=3.0) -> di
     return {str(th): round(float(((det.dBIC >= th) & big).mean()), 4) for th in thresholds}
 
 
+def epoch_groups(ts: pd.DataFrame):
+    """Yield sub-frames of series sharing the same observed epochs, restricted to those
+    epochs (no NaN padding). In EGMS this is one group per track. Memory-safe: a pooled
+    multi-track frame is mostly NaN, and copying it several times exhausts RAM."""
+    valid = ts.notna().to_numpy()
+    keys = pd.Series([v.tobytes() for v in valid], index=range(len(ts)))
+    for _, rows in keys.groupby(keys).groups.items():
+        rows = np.asarray(rows)
+        cols = np.where(valid[rows[0]])[0]
+        yield ts.iloc[rows, cols].astype(float)
+
+
 def calibrate(ts: pd.DataFrame, seed: int = 0, thresholds=(10, 30, 50, 100),
               quantiles=(0.95, 0.99), min_dv=3.0) -> dict:
     """Run the detector on the real series and on each null type.
 
     Returns FAR per threshold, the dBIC quantiles under each null among series with
     |dv| >= min_dv (the dBIC threshold that would give 5 % / 1 % FAR), and residual
-    lag-1 autocorrelation of the real series."""
+    lag-1 autocorrelation of the real series. Processed per epoch group (track); results
+    are identical to processing the pooled frame (see tests)."""
     rng = np.random.default_rng(seed)
-    real = detect_points_fast(ts.astype(float))
-    _, res = no_break_fit(ts.astype(float))
-    lag1 = lag1_autocorr(res)
+    real, lag1, nulls = [], [], {k: [] for k in NULL_TYPES}
+    for g in epoch_groups(ts):
+        real.append(detect_points_fast(g))
+        lag1.append(lag1_autocorr(no_break_fit(g)[1]))
+        for kind in NULL_TYPES:
+            nulls[kind].append(detect_points_fast(make_null(g, kind, rng)))
+    real = pd.concat(real).loc[lambda d: ~d.index.duplicated()]
+    lag1 = pd.concat(lag1)
     out = {"n_series": int(len(real)),
+           "n_epoch_groups": len(nulls["iid"]),
            "real_flag_rate": far_table(real, thresholds, min_dv),
            "residual_lag1_q10_q50_q90": [round(float(x), 3) for x in lag1.quantile([.1, .5, .9])],
            "nulls": {}}
     for kind in NULL_TYPES:
-        det = detect_points_fast(make_null(ts.astype(float), kind, rng))
+        det = pd.concat(nulls[kind])
         big = det.delta_v.abs() >= min_dv
-        # dBIC threshold reaching a given FAR: quantile of dBIC with non-qualifying series at -inf
         score = det.dBIC.where(big, -np.inf)
         out["nulls"][kind] = {
             "far": far_table(det, thresholds, min_dv),
