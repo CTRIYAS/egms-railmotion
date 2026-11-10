@@ -11,6 +11,11 @@ DATE_RE = re.compile(r"^\d{8}$")
 FNAME_RE = re.compile(r"EGMS_L2[ab]_(\d{3})_(\d{4})_(IW\d)_VV_(\d{4})_(\d{4})_(\d+)")
 
 
+class NoPointsInBBox(ValueError):
+    """Raised when none of the given files has points inside the bbox (expected for edge bursts).
+    Any other exception during loading is a real error and must not be treated as 'no coverage'."""
+
+
 def _sep(path: Path) -> str:
     with open(path, "r") as f:
         head = f.readline()
@@ -65,7 +70,7 @@ def load_l2b(paths, bbox_3035=None) -> tuple[pd.DataFrame, pd.DataFrame]:
         metas.append(m)
         series.append(t)
     if not metas:
-        raise ValueError("No points loaded - check files / bbox")
+        raise NoPointsInBBox("No points inside bbox in: " + ", ".join(Path(p).name for p in paths))
     meta = pd.concat(metas, ignore_index=True).drop_duplicates("uid").set_index("uid")
     ts = pd.concat(series)
     ts = ts[~ts.index.duplicated()].loc[meta.index]

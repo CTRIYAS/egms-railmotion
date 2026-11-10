@@ -14,15 +14,15 @@ This phase answers one question: is there enough public EGMS data along the corr
 - Copernicus EGMS **L2b**, file tag `2020_2025_1` (all files). The production date in the sample file's metadata is 17 May 2026.
 - Acquisition dates checked per track from the files themselves:
 
-| Track | Orbit | Files reaching corridor | Points ≤ 200 m | First | Last | Epochs |
-|---:|---|---:|---:|---|---|---|
-| 015 | ASC | 5 | 58,254 | 2020-12-03 | 2025-11-25 | 198–201 |
-| 066 | DSC | 5 | 74,191 | 2020-12-01 | 2025-11-29 | 191–192 |
-| 088 | ASC | 3 | 61,370 | 2020-12-02 | 2025-11-30 | 202 |
-| 139 | DSC | 5 | 60,285 | 2020-12-06 | 2025-11-28 | 199–200 |
+| Track | Orbit | Files reaching corridor | Files empty | Points ≤ 200 m | First | Last | Epochs |
+|---:|---|---:|---:|---:|---|---|---|
+| 015 | ASC | 5 | 4 | 58,254 | 2020-12-03 | 2025-11-25 | 198–201 |
+| 066 | DSC | 5 | 3 | 74,191 | 2020-12-01 | 2025-11-29 | 191–192 |
+| 088 | ASC | 3 | 2 | 61,370 | 2020-12-02 | 2025-11-30 | 202 |
+| 139 | DSC | 5 | 0 | 60,285 | 2020-12-06 | 2025-11-28 | 199–200 |
 
 - The "2020–2025" label therefore means roughly **Dec 2020 – Nov 2025 (~5 years)**. Sampling is 6-day until the loss of Sentinel-1B (Dec 2021), then 12-day.
-- 27 ZIPs were downloaded for a buffered search box; 15 reach the 200 m corridor, 12 are edge bursts with no points in the buffer.
+- 27 ZIPs were downloaded for a buffered search box; **18 reach the 200 m corridor, 9 are edge bursts** with no points in the buffer (per-file counts: [`results/phase1_inventory.csv`](../results/phase1_inventory.csv)). Per-file point counts sum exactly to the per-track totals, i.e. no duplicate points between overlapping bursts survived clipping.
 - Orbit direction is derived from the sign of `los_east`; each track maps to exactly one orbit (015/088 ascending, 066/139 descending).
 
 ## Coverage (100 m analysis buffer)
@@ -48,5 +48,12 @@ Values are **line-of-sight (LOS) velocity changes**, not vertical displacement.
 ## Scope
 Not a safety assessment. Cross-geometry agreement is consistency evidence, not proof of deformation. Independent personal project; no affiliation with DB or any EGMS/InSAR provider.
 
+## Corrections since first commit (38b0bc8)
+- File counts: the first version said 15 reaching / 12 empty; the per-file inventory shows **18 / 9**.
+- Clip cache is now keyed by route geometry + buffer + code hash + ZIP name/size; only "no points in bbox" is treated as an empty burst, any other loading error stops processing.
+- PELT comparison now runs on interval velocities (Δdisplacement / Δt) instead of raw differences, so 6-day, 12-day and gap intervals are on one scale. Differencing amplifies noise, so PELT only resolves large velocity changes; it remains a comparison baseline.
+- `detect_points_fast` now has committed equivalence tests against `detect_points` (breaks, missing observations, pooled tracks, no-change series).
+- The numbers in this report were produced with the pre-fix clipping code in the 10 Nov session; they have **not yet been regenerated** with the updated notebook.
+
 ## Reproduce
-`notebooks/01_feasibility.ipynb` in Google Colab (CPU). EGMS ZIPs (~6.9 GB) are not in this repository; download the 2020–2025 L2b files for the corridor from the EGMS Explorer.
+`notebooks/01_feasibility.ipynb` in Google Colab (CPU); step 3 writes the per-file inventory, step 5 writes `phase1_feasibility.json`, step 6 writes `segments_ranked.csv`. EGMS ZIPs (~6.9 GB) are not in this repository; download the 2020–2025 L2b files for the corridor from the EGMS Explorer.

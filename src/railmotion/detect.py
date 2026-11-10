@@ -141,14 +141,39 @@ def detect_points_fast(ts: pd.DataFrame, min_dv=3.0, min_dbic=10.0, edge_years=0
     return res
 
 
-def pelt_breaks(dates, y, pen=None):
-    """PELT on first differences (velocity regime changes). Returns list of break dates."""
+def interval_velocity(dates, y):
+    """Displacement differences divided by the time between acquisitions (mm/yr).
+
+    Raw differences are not comparable across 6-day, 12-day and gap intervals; dividing by
+    the interval length puts every step on the same velocity scale. Short intervals are
+    noisier in mm/yr, so the series is heteroscedastic; PELT uses an l2 cost and therefore
+    treats it as homoscedastic (a documented limitation of this comparison baseline).
+    Differencing also amplifies noise: 1 mm per-epoch noise gives ~85 mm/yr noise on a
+    6-day interval, so PELT here only resolves large velocity changes; it is a comparison
+    baseline, not the primary detector.
+    Returns (mid-interval dates, velocities) for finite observations only.
+    """
+    dates = pd.DatetimeIndex(dates)
+    y = np.asarray(y, dtype=float)
+    ok = np.isfinite(y)
+    d, v = dates[ok], y[ok]
+    dt = np.diff((d - d[0]).days.values) / YEAR
+    vel = np.diff(v) / dt
+    mid = d[:-1] + (d[1:] - d[:-1]) / 2
+    return mid, vel
+
+
+def pelt_breaks(dates, y, pen=None, min_size=15):
+    """PELT on interval velocities (velocity regime changes). Returns list of break dates.
+
+    min_size is in intervals (observations), not days."""
     import ruptures as rpt
 
-    ok = np.isfinite(y)
-    d = np.diff(y[ok])
+    mid, vel = interval_velocity(dates, y)
+    if len(vel) < 2 * min_size:
+        return []
     if pen is None:
-        pen = 3 * np.log(len(d)) * np.var(d)
-    algo = rpt.Pelt(model="l2", min_size=15).fit(d.reshape(-1, 1))
+        pen = 3 * np.log(len(vel)) * np.var(vel)
+    algo = rpt.Pelt(model="l2", min_size=min_size).fit(vel.reshape(-1, 1))
     idx = algo.predict(pen=pen)[:-1]
-    return [dates[ok][i] for i in idx]
+    return [mid[i] for i in idx]
