@@ -149,8 +149,8 @@ def interval_velocity(dates, y):
     noisier in mm/yr, so the series is heteroscedastic; PELT uses an l2 cost and therefore
     treats it as homoscedastic (a documented limitation of this comparison baseline).
     Differencing also amplifies noise: 1 mm per-epoch noise gives ~85 mm/yr noise on a
-    6-day interval, so PELT here only resolves large velocity changes; it is a comparison
-    baseline, not the primary detector.
+    6-day interval. Sensitivity therefore also depends on how long a change persists, the
+    sampling and the penalty; it is to be benchmarked, and PELT stays a comparison baseline.
     Returns (mid-interval dates, velocities) for finite observations only.
     """
     dates = pd.DatetimeIndex(dates)

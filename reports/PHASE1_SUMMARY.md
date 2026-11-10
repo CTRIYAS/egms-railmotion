@@ -22,7 +22,7 @@ This phase answers one question: is there enough public EGMS data along the corr
 | 139 | DSC | 5 | 0 | 60,285 | 2020-12-06 | 2025-11-28 | 199–200 |
 
 - The "2020–2025" label therefore means roughly **Dec 2020 – Nov 2025 (~5 years)**. Sampling is 6-day until the loss of Sentinel-1B (Dec 2021), then 12-day.
-- 27 ZIPs were downloaded for a buffered search box; **18 reach the 200 m corridor, 9 are edge bursts** with no points in the buffer (per-file counts: [`results/phase1_inventory.csv`](../results/phase1_inventory.csv)). Per-file point counts sum exactly to the per-track totals, i.e. no duplicate points between overlapping bursts survived clipping.
+- 27 ZIPs were downloaded for a buffered search box; **18 reach the 200 m corridor, 9 are edge bursts** with no points in the buffer (per-file counts: [`results/phase1_inventory.csv`](../results/phase1_inventory.csv)). Per-file point counts sum exactly to the per-track totals, i.e. the current de-duplication rule (same `pid` within a track) removed no points. This does **not** show that overlapping bursts contain no duplicate physical measurements (e.g. the same scatterer under different `pid`s); that remains unchecked.
 - Orbit direction is derived from the sign of `los_east`; each track maps to exactly one orbit (015/088 ascending, 066/139 descending).
 
 ## Coverage (100 m analysis buffer)
@@ -51,7 +51,7 @@ Not a safety assessment. Cross-geometry agreement is consistency evidence, not p
 ## Corrections since first commit (38b0bc8)
 - File counts: the first version said 15 reaching / 12 empty; the per-file inventory shows **18 / 9**.
 - Clip cache is now keyed by route geometry + buffer + code hash + ZIP name/size; only "no points in bbox" is treated as an empty burst, any other loading error stops processing.
-- PELT comparison now runs on interval velocities (Δdisplacement / Δt) instead of raw differences, so 6-day, 12-day and gap intervals are on one scale. Differencing amplifies noise, so PELT only resolves large velocity changes; it remains a comparison baseline.
+- PELT comparison now runs on interval velocities (Δdisplacement / Δt) instead of raw differences, so 6-day, 12-day and gap intervals are on one scale. Differencing amplifies noise (1 mm per-epoch noise ≈ 85 mm/yr on a 6-day interval), which limits PELT's sensitivity; how much depends also on how long the change persists, the sampling and the penalty. This is a limitation to benchmark (Phase 2/3), not a fixed detection floor. PELT remains a comparison baseline.
 - `detect_points_fast` now has committed equivalence tests against `detect_points` (breaks, missing observations, pooled tracks, no-change series).
 - The numbers in this report were produced with the pre-fix clipping code in the 10 Nov session; they have **not yet been regenerated** with the updated notebook.
 
