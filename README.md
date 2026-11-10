@@ -22,7 +22,7 @@ Current version is a **statistical screening prototype** (BIC/PELT + rule-based 
 
 - [x] Phase 1 code: loading, routed centreline + validation, segmentation, detection, evidence, go/no-go report
 - [x] Phase 1 run on real EGMS data — **GO (preliminary)**, see [`reports/PHASE1_SUMMARY.md`](reports/PHASE1_SUMMARY.md)
-- [ ] Phase 2: detector calibration on real data (current candidate rule flags 26.5 % of points), PELT comparison
+- [ ] Phase 2: detector calibration on real data (current candidate rule flags 26.7 % of points; noise-only nulls flag ≤ 3.2 %), PELT comparison
 - [ ] Phase 3–6 (see `PLAN.md`)
 
 ## Quick start

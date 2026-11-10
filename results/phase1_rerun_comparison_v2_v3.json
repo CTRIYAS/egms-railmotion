@@ -1,0 +1,82 @@
+{
+ "description": "v2 = notebook at 2125c12: date columns in pd.concat order (file order), not chronological. v3 = notebook at 5f33456: detectors sort date columns. Same 27 ZIPs, same route; clips regenerated because the loader's code hash changed. v2 outputs archived in Drive out/run_v2_2026-11-10/.",
+ "v3_code_commit": "5f33456",
+ "points_100m": [
+  140563,
+  140563
+ ],
+ "uid_only_v2": 0,
+ "uid_only_v3": 0,
+ "max_abs_diff_dist_m": 0.0,
+ "zips_hit_empty": [
+  [
+   18,
+   9
+  ],
+  [
+   18,
+   9
+  ]
+ ],
+ "candidates": [
+  37198,
+  37600
+ ],
+ "candidates_only_v2": 0,
+ "candidates_only_v3": 402,
+ "break_date_shift_days_q50_q90_q99_max": [
+  0.0,
+  0.0,
+  904.56,
+  1452.0
+ ],
+ "points_break_shift_gt_0d_by_track": {
+  "139": 7383,
+  "15": 3535
+ },
+ "points_break_shift_gt_30d": 6330,
+ "points_break_shift_gt_182d": 3614,
+ "abs_diff_delta_v_q99_max": [
+  6.309,
+  29.464
+ ],
+ "abs_diff_dBIC_q99_max": [
+  4.72,
+  87.23
+ ],
+ "note_break_date_differs_raw": "89,363 points differ in break_date at sub-day precision (float timestamps); only the shifts listed above are >= 1 day.",
+ "rank_A_spearman_v2_v3": 0.955,
+ "rank_B_spearman_v2_v3": 0.953,
+ "rank_A_top25_overlap_v2_v3": 21,
+ "rank_B_top25_overlap_v2_v3": 22,
+ "diagnostics_v2": {
+  "candidates_total": 37198,
+  "cand_share_points": 0.265,
+  "share_at_dBIC_ge": {
+   "10": 0.265,
+   "30": 0.132,
+   "50": 0.071,
+   "100": 0.019
+  },
+  "cand_break_at_start_edge_share": 0.067,
+  "nb_agree_median_candidates": 0.036,
+  "geo_agree_median_candidates": 0.034,
+  "rank_A_vs_B_spearman": 0.988,
+  "rank_A_B_top25_overlap": 18
+ },
+ "diagnostics_v3": {
+  "candidates_total": 37600,
+  "cand_share_points": 0.267,
+  "share_at_dBIC_ge": {
+   "10": 0.267,
+   "30": 0.133,
+   "50": 0.072,
+   "100": 0.019
+  },
+  "cand_break_at_start_edge_share": 0.066,
+  "nb_agree_median_candidates": 0.035,
+  "geo_agree_median_candidates": 0.034,
+  "rank_A_vs_B_spearman": 0.987,
+  "rank_A_B_top25_overlap": 18
+ }
+}

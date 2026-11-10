@@ -36,3 +36,6 @@ All 100 m corridor points of the Phase 1 run (140,563), each track on its own ep
 
 ## Implementation note (added after the first attempt, before any result was seen)
 The first run on the pooled 140,563 × 795-epoch frame (four tracks, NaN-padded) exhausted Colab RAM and crashed without output. `calibrate` now processes each epoch group (≈ one track) separately on its own epochs. The method, nulls, thresholds and seed are unchanged; the detector output is identical to pooled processing (`tests/test_calibrate.py::test_grouped_equals_pooled_detection`). Random draws differ from a hypothetical pooled run only through the order in which groups consume the seeded generator.
+
+## Note added after the run (10 Nov 2026)
+The "26.5 %" above came from the Phase 1 v2 run, which had the date-order bug (see PHASE1_SUMMARY.md, corrections). The calibration itself was run with chronologically ordered series and reports a real flag rate of 26.75 %; re-running it with the fixed code (5f33456) reproduces every value exactly. Nothing in the design above was changed.

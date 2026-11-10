@@ -84,17 +84,17 @@
     }
   ],
   "detector_diagnostics": {
-    "candidates_total": 37198,
-    "cand_share_points": 0.265,
+    "candidates_total": 37600,
+    "cand_share_points": 0.267,
     "segments_with_candidates": 284,
     "share_at_dBIC_ge": {
-      "10": 0.265,
-      "30": 0.132,
-      "50": 0.071,
+      "10": 0.267,
+      "30": 0.133,
+      "50": 0.072,
       "100": 0.019
     },
-    "cand_break_at_start_edge_share": 0.067,
-    "nb_agree_median_candidates": 0.036,
+    "cand_break_at_start_edge_share": 0.066,
+    "nb_agree_median_candidates": 0.035,
     "geo_agree_median_candidates": 0.034,
     "nb_n_candidates_q10_q50_q90": [
       33.0,
@@ -106,7 +106,7 @@
       197.0,
       362.0
     ],
-    "rank_A_vs_B_spearman": 0.988,
+    "rank_A_vs_B_spearman": 0.987,
     "rank_A_B_top25_overlap": 18
   },
   "checks_preferred": {
