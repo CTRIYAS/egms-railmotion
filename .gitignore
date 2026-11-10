@@ -1,0 +1,15 @@
+data/
+*.parquet
+*.gpkg
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+# raw / bulky data never goes to GitHub
+*.zip
+*.csv
+!results/*.csv
+*.osm.pbf
+*.tar.xz
+# private planning notes (contacts, outreach) stay out of the public repo
+PROJECT_BRIEF.md
