@@ -7,6 +7,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+from .detect import chronological
+
 DATE_RE = re.compile(r"^\d{8}$")
 FNAME_RE = re.compile(r"EGMS_L2[ab]_(\d{3})_(\d{4})_(IW\d)_VV_(\d{4})_(\d{4})_(\d+)")
 
@@ -74,4 +76,4 @@ def load_l2b(paths, bbox_3035=None) -> tuple[pd.DataFrame, pd.DataFrame]:
     meta = pd.concat(metas, ignore_index=True).drop_duplicates("uid").set_index("uid")
     ts = pd.concat(series)
     ts = ts[~ts.index.duplicated()].loc[meta.index]
-    return meta, ts
+    return meta, chronological(ts)

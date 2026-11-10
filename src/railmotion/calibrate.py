@@ -17,7 +17,7 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from .detect import YEAR, _design, detect_points_fast
+from .detect import YEAR, _design, chronological, detect_points_fast
 
 NULL_TYPES = ("iid", "ar1", "block")
 
@@ -25,6 +25,7 @@ NULL_TYPES = ("iid", "ar1", "block")
 def no_break_fit(ts: pd.DataFrame):
     """Fit the no-break model per series. Returns (fitted, residuals) frames.
     Assumes rows are fully observed on their own epochs (true for EGMS within a track)."""
+    ts = chronological(ts)
     dates = ts.columns
     t_all = (dates - dates[0]).days.values / YEAR
     Y = ts.values.astype(float)
@@ -118,6 +119,7 @@ def calibrate(ts: pd.DataFrame, seed: int = 0, thresholds=(10, 30, 50, 100),
     |dv| >= min_dv (the dBIC threshold that would give 5 % / 1 % FAR), and residual
     lag-1 autocorrelation of the real series. Processed per epoch group (track); results
     are identical to processing the pooled frame (see tests)."""
+    ts = chronological(ts)
     rng = np.random.default_rng(seed)
     real, lag1, nulls = [], [], {k: [] for k in NULL_TYPES}
     for g in epoch_groups(ts):

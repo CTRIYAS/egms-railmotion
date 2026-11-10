@@ -19,6 +19,31 @@ def _design(t, tb=None):
     return np.column_stack(cols)
 
 
+def chronological(ts: pd.DataFrame) -> pd.DataFrame:
+    """Return `ts` with date columns in ascending order.
+
+    The detectors measure time from the first column and place breaks by column position,
+    so they require chronological columns. Concatenating clips from several bursts/tracks
+    (pd.concat) appends each file's new dates at the end, which breaks that order; this
+    silently corrupted break dates in the first Phase 1 runs. Every detector entry point
+    calls this. Duplicate dates are rejected rather than guessed."""
+    cols = pd.DatetimeIndex(ts.columns)
+    if cols.has_duplicates:
+        raise ValueError("duplicate acquisition dates in time-series columns")
+    if cols.is_monotonic_increasing:
+        return ts
+    return ts.iloc[:, np.argsort(cols.values, kind="stable")]
+
+
+def _order(dates, y):
+    """Sort one series by date (for the single-series functions)."""
+    dates = pd.DatetimeIndex(dates)
+    if dates.has_duplicates:
+        raise ValueError("duplicate acquisition dates")
+    o = np.argsort(dates.values, kind="stable")
+    return dates[o], np.asarray(y, dtype=float)[o]
+
+
 def _rss(X, y):
     beta, *_ = np.linalg.lstsq(X, y, rcond=None)
     r = y - X @ beta
@@ -27,6 +52,7 @@ def _rss(X, y):
 
 def fit_one_break(dates: pd.DatetimeIndex, y: np.ndarray, edge_years=0.5, step_days=12):
     """Return dict with break date, velocities before/after, delta_v, dBIC, sigma."""
+    dates, y = _order(dates, y)
     ok = np.isfinite(y)
     t_all = (dates - dates[0]).days.values / YEAR
     t, y = t_all[ok], y[ok]
@@ -64,6 +90,7 @@ def fit_one_break(dates: pd.DatetimeIndex, y: np.ndarray, edge_years=0.5, step_d
 def detect_points(ts: pd.DataFrame, min_dv=3.0, min_dbic=10.0, **kw) -> pd.DataFrame:
     """Run the BIC detector on every point. Units: mm, mm/yr."""
     rows = []
+    ts = chronological(ts)
     dates = ts.columns
     for uid, y in zip(ts.index, ts.values):
         r = fit_one_break(dates, y.astype(float), **kw)
@@ -90,6 +117,7 @@ def detect_points_fast(ts: pd.DataFrame, min_dv=3.0, min_dbic=10.0, edge_years=0
     break is solved for all points at once via QR (~100x faster; verified identical
     to `detect_points` to 1e-12 on real EGMS data).
     """
+    ts = chronological(ts)
     dates = ts.columns
     t_all = (dates - dates[0]).days.values / YEAR
     Y_all = ts.values.astype(float)
@@ -153,8 +181,7 @@ def interval_velocity(dates, y):
     sampling and the penalty; it is to be benchmarked, and PELT stays a comparison baseline.
     Returns (mid-interval dates, velocities) for finite observations only.
     """
-    dates = pd.DatetimeIndex(dates)
-    y = np.asarray(y, dtype=float)
+    dates, y = _order(dates, y)
     ok = np.isfinite(y)
     d, v = dates[ok], y[ok]
     if len(v) < 2:                       # all-missing or single observation
