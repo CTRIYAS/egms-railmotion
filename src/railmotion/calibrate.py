@@ -43,7 +43,8 @@ def no_break_fit(ts: pd.DataFrame):
 
 
 def lag1_autocorr(res: pd.DataFrame) -> pd.Series:
-    """Lag-1 autocorrelation of each residual series over its observed epochs."""
+    """Lag-1 autocorrelation of each residual series over its observed epochs (date order)."""
+    res = chronological(res)
     out = []
     for r in res.values:
         r = r[np.isfinite(r)]
@@ -58,6 +59,8 @@ def make_null(ts: pd.DataFrame, kind: str, rng: np.random.Generator, block: int 
     Vectorised over series that share the same observed epochs (one group per track)."""
     if kind not in NULL_TYPES:
         raise ValueError(kind)
+    cols_in = ts.columns
+    ts = chronological(ts)               # noise is generated in date order
     fitted, res = no_break_fit(ts)
     F, R = fitted.values, res.values
     out = np.full_like(F, np.nan)
@@ -90,7 +93,14 @@ def make_null(ts: pd.DataFrame, kind: str, rng: np.random.Generator, block: int 
             idx = ((starts[:, :, None] + np.arange(block)[None, None, :]).reshape(m, -1)[:, :n]) % n
             e = np.take_along_axis(rc, idx, axis=1)
         out[np.ix_(rows, cols)] = F[np.ix_(rows, cols)] + e
-    return pd.DataFrame(out, index=ts.index, columns=ts.columns)
+    # labels follow the sorted frame; return in the caller's column order
+    return pd.DataFrame(out, index=ts.index, columns=ts.columns).reindex(columns=cols_in)
+
+
+def flag_counts(det: pd.DataFrame, thresholds=(10, 30, 50, 100), min_dv=3.0) -> dict:
+    """Number of series flagged at each dBIC threshold (with |dv| >= min_dv)."""
+    big = det.delta_v.abs() >= min_dv
+    return {str(th): int(((det.dBIC >= th) & big).sum()) for th in thresholds}
 
 
 def far_table(det: pd.DataFrame, thresholds=(10, 30, 50, 100), min_dv=3.0) -> dict:
@@ -115,7 +125,8 @@ def calibrate(ts: pd.DataFrame, seed: int = 0, thresholds=(10, 30, 50, 100),
               quantiles=(0.95, 0.99), min_dv=3.0) -> dict:
     """Run the detector on the real series and on each null type.
 
-    Returns FAR per threshold, the dBIC quantiles under each null among series with
+    Returns FAR per threshold (rates rounded to 4 decimals, so 0.0 can mean a rounded
+    small rate; exact flag counts are returned alongside), the dBIC quantiles under each null among series with
     |dv| >= min_dv (the dBIC threshold that would give 5 % / 1 % FAR), and residual
     lag-1 autocorrelation of the real series. Processed per epoch group (track); results
     are identical to processing the pooled frame (see tests)."""
@@ -132,6 +143,7 @@ def calibrate(ts: pd.DataFrame, seed: int = 0, thresholds=(10, 30, 50, 100),
     out = {"n_series": int(len(real)),
            "n_epoch_groups": len(nulls["iid"]),
            "real_flag_rate": far_table(real, thresholds, min_dv),
+           "real_flag_count": flag_counts(real, thresholds, min_dv),
            "residual_lag1_q10_q50_q90": [round(float(x), 3) for x in lag1.quantile([.1, .5, .9])],
            "nulls": {}}
     for kind in NULL_TYPES:
@@ -139,7 +151,9 @@ def calibrate(ts: pd.DataFrame, seed: int = 0, thresholds=(10, 30, 50, 100),
         big = det.delta_v.abs() >= min_dv
         score = det.dBIC.where(big, -np.inf)
         out["nulls"][kind] = {
+            "n_series": int(len(det)),
             "far": far_table(det, thresholds, min_dv),
+            "flag_count": flag_counts(det, thresholds, min_dv),
             "dBIC_threshold_for_far": {f"{1 - q:.2f}": round(float(np.quantile(score, q, method="higher")), 2)
                                        for q in quantiles},
         }

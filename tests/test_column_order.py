@@ -78,3 +78,24 @@ def test_calibration_invariant_to_column_order():
     f1, _ = no_break_fit(ts)
     f2, _ = no_break_fit(_shuffle_cols(ts))
     pd.testing.assert_frame_equal(f1, f2.loc[:, f1.columns])
+
+
+def test_make_null_labels_follow_dates_with_shuffled_columns():
+    from railmotion.calibrate import make_null
+    ts = _two_track_frame().iloc[:20].dropna(axis=1, how="all")   # one track
+    sh = _shuffle_cols(ts)
+    a = make_null(ts, "block", np.random.default_rng(5))
+    b = make_null(sh, "block", np.random.default_rng(5))
+    assert list(b.columns) == list(sh.columns)                    # caller's order kept
+    pd.testing.assert_frame_equal(a, b.loc[:, a.columns])         # same value at each date
+
+
+def test_calibrate_reports_counts_consistent_with_rates():
+    ts = _two_track_frame()
+    out = calibrate(ts, seed=1)
+    n = out["n_series"]
+    for th, c in out["real_flag_count"].items():
+        assert round(c / n, 4) == out["real_flag_rate"][th]
+    for kind, d in out["nulls"].items():
+        for th, c in d["flag_count"].items():
+            assert round(c / d["n_series"], 4) == d["far"][th]

@@ -122,6 +122,34 @@ def fetch_osm_rail_pbf(regions=("karlsruhe-regbez", "freiburg-regbez"), ref="400
                             crs="EPSG:4326").to_crs(CRS)
 
 
+def fetch_osm_stations_pbf(regions=("karlsruhe-regbez", "freiburg-regbez"),
+                           cache_dir="/content") -> gpd.GeoDataFrame:
+    """Railway station/halt nodes (railway=station|halt) from the cached Geofabrik extracts
+    used for the route (call fetch_osm_rail_pbf first to download them)."""
+    import os
+
+    import osmium
+
+    class _St(osmium.SimpleHandler):
+        def __init__(self):
+            super().__init__()
+            self.rows = {}
+
+        def node(self, n):
+            if n.tags.get("railway") in ("station", "halt") and n.location.valid():
+                self.rows[n.id] = (n.tags.get("name", ""), n.tags.get("railway"), n.location.lon, n.location.lat)
+
+    h = _St()
+    for r in regions:
+        h.apply_file(os.path.join(cache_dir, f"{r}.osm.pbf"))
+    if not h.rows:
+        return gpd.GeoDataFrame({"osm_id": [], "name": [], "kind": []}, geometry=[], crs=CRS)
+    ids, vals = zip(*h.rows.items())
+    names, kinds, lon, lat = zip(*vals)
+    return gpd.GeoDataFrame({"osm_id": ids, "name": names, "kind": kinds},
+                            geometry=gpd.points_from_xy(lon, lat), crs="EPSG:4326").to_crs(CRS)
+
+
 def _graph(rail: gpd.GeoDataFrame, snap=1.0) -> nx.Graph:
     """Node = vertex coordinates rounded to `snap` m; edges = consecutive vertices."""
     G = nx.Graph()
