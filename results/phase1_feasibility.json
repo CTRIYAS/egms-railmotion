@@ -1,64 +1,67 @@
 {
   "phase": 1,
-  "date": "2026-11-10",
   "status": "PRELIMINARY",
   "decision": "GO (meets preferred coverage)",
   "corridor": {
     "name": "Rheintalbahn Karlsruhe Hbf - Offenburg",
-    "osm_relation": 4234481,
-    "osm_route": "tracks",
     "length_km": 70.89,
     "segments_250m": 284
   },
   "release": {
     "egms_product": "L2b",
-    "file_tag": "2020_2025_1",
-    "production_date_xml": "2026-05-17 (sample file EGMS_L2b_015_0286_IW1)"
+    "file_tag": [
+      "2020_2025_1"
+    ]
   },
   "tracks": [
     {
       "track": 15,
       "orbit": "ASC",
       "files_in_corridor": 5,
-      "points_200m": 58254,
-      "first": "2020-12-03",
-      "last": "2025-11-25",
-      "epochs": "198-201",
+      "points": 58254,
+      "first": "20201203",
+      "last": "20251125",
+      "epochs_min": 198,
+      "epochs_max": 201,
       "files_empty": 4
     },
     {
       "track": 66,
       "orbit": "DSC",
       "files_in_corridor": 5,
-      "points_200m": 74191,
-      "first": "2020-12-01",
-      "last": "2025-11-29",
-      "epochs": "191-192",
+      "points": 74191,
+      "first": "20201201",
+      "last": "20251129",
+      "epochs_min": 191,
+      "epochs_max": 192,
       "files_empty": 3
     },
     {
       "track": 88,
       "orbit": "ASC",
       "files_in_corridor": 3,
-      "points_200m": 61370,
-      "first": "2020-12-02",
-      "last": "2025-11-30",
-      "epochs": "202",
+      "points": 61370,
+      "first": "20201202",
+      "last": "20251130",
+      "epochs_min": 202,
+      "epochs_max": 202,
       "files_empty": 2
     },
     {
       "track": 139,
       "orbit": "DSC",
       "files_in_corridor": 5,
-      "points_200m": 60285,
-      "first": "2020-12-06",
-      "last": "2025-11-28",
-      "epochs": "199-200",
+      "points": 60285,
+      "first": "20201206",
+      "last": "20251128",
+      "epochs_min": 199,
+      "epochs_max": 200,
       "files_empty": 0
     }
   ],
   "zips_downloaded": 27,
   "zips_reaching_corridor": 18,
+  "zips_empty": 9,
   "points_in_buffer": 140563,
   "asc_tracks": 2,
   "dsc_tracks": 2,
@@ -66,13 +69,17 @@
   "segments_both_geometries_ge5": 281,
   "buffer_sensitivity": [
     {
-      "buffer_m": 100,
+      "buffer_m": 100.0,
       "points": 140563,
+      "asc_tracks": 2,
+      "dsc_tracks": 2,
       "share_segments_ge5pts": 1.0
     },
     {
-      "buffer_m": 200,
+      "buffer_m": 200.0,
       "points": 254100,
+      "asc_tracks": 2,
+      "dsc_tracks": 2,
       "share_segments_ge5pts": 1.0
     }
   ],
@@ -90,14 +97,14 @@
     "nb_agree_median_candidates": 0.036,
     "geo_agree_median_candidates": 0.034,
     "nb_n_candidates_q10_q50_q90": [
-      33,
-      70,
-      121
+      33.0,
+      70.0,
+      121.0
     ],
     "geo_n_candidates_q10_q50_q90": [
-      75,
-      197,
-      362
+      75.0,
+      197.0,
+      362.0
     ],
     "rank_A_vs_B_spearman": 0.988,
     "rank_A_B_top25_overlap": 18
@@ -108,6 +115,18 @@
     "share_segments_ge5pts": true,
     "segments_with_candidates": true
   },
-  "zips_empty": 9,
-  "provenance": "Assembled from the 10 Nov 2026 Colab session (pre-fix code: clip cache keyed by ZIP name only). Per-file counts in results/phase1_inventory.csv. Regenerate with notebooks/01_feasibility.ipynb (step 5 writes this file) after the cache-key change."
+  "checks_minimum": {
+    "asc_tracks": true,
+    "dsc_tracks": true,
+    "share_segments_ge5pts": true,
+    "segments_with_candidates": true
+  },
+  "centerline": {
+    "length_km": 70.89,
+    "expected_km": [
+      60,
+      85
+    ],
+    "length_ok": true
+  }
 }

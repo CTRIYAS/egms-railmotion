@@ -1,0 +1,13 @@
+{
+  "description": "v1 = 10 Nov 2026 Colab session (pre-fix clipping code, cache keyed by ZIP name). v2 = committed notebook at 2125c12 executed in Colab with a fresh cache (all 27 ZIPs re-clipped). v1 outputs archived in Drive out/run_v1_2026-11-10/.",
+  "v2_code_commit": "2125c12",
+  "segments": [284, 284], "route_len_m": [70893.1, 70893.1], "route_max_vertex_shift_m": 0.0,
+  "zips_hit_empty_v2": [18, 9], "per_file_counts_identical": true, "per_file_diffs": {},
+  "points_100m": [140563, 140563], "uid_only_v1": 0, "uid_only_v2": 0,
+  "candidates": [37198, 37198], "candidate_flag_disagree": 0,
+  "max_abs_diff_delta_v": 0.0, "max_abs_diff_dBIC": 0.0, "max_abs_diff_sigma": 0.0,
+  "max_abs_diff_nb_agree": 0.0, "max_abs_diff_geo_agree": 0.0, "max_abs_diff_dist_m": 0.0, "seg_id_disagree": 0,
+  "seg_n_points_equal": true, "seg_n_cand_equal": true,
+  "rank_A_spearman_v1_v2": 1.0, "rank_A_top25_overlap_v1_v2": 25, "rank_A_top10_identical_order": true,
+  "rank_B_spearman_v1_v2": 1.0, "rank_B_top25_overlap_v1_v2": 25, "rank_B_top10_identical_order": true
+}
