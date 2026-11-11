@@ -209,6 +209,9 @@ def station_vs_open_blocks(pe: pd.DataFrame, seg_station: pd.Series, block_segme
     est = S[st].sum() / N[st].sum() - S[~st].sum() / N[~st].sum()
     out = {"estimate": round(float(est), 4), "unit": "contiguous blocks of 250 m segments along the corridor"}
     for L in block_segments:
+        if L >= n:                                   # too few segments for this block length
+            out[f"block_{L}_segments"] = None
+            continue
         rng = np.random.default_rng(seed)
         k = int(np.ceil(n / L))
         starts = rng.integers(0, n - L + 1, (n_boot, k))
