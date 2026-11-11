@@ -35,3 +35,8 @@ SEGMENT_M = 250.0
 MIN_DV = 3.0              # mm/yr
 MIN_DBIC = 10.0
 EDGE_YEARS = 0.5
+
+# Frozen statistical baseline (reports/PHASE2_DECISIONS.md). Candidate rule unchanged.
+FROZEN_RANK_RULE = "v2"           # evidence terms as percentiles, equal weights
+NEIGHBOUR_POOLING = "orbit"       # neighbour agreement pools both tracks of an orbit (unchanged)
+EDGE_MONTH_RULE = "keep"          # edge-month candidates kept; edge share reported

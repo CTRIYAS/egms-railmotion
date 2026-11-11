@@ -1,7 +1,10 @@
 """Phase 2 step 4: BIC detector vs PELT on synthetic series (see PHASE2_STEPS3-5_PLAN.md).
 
 Base series are no-break nulls built from real EGMS residuals; breaks are injected as a
-slope change dv * max(t - t_b, 0). Results describe these synthetic series only."""
+slope change dv * max(t - t_b, 0). Results describe these synthetic series only.
+
+Bases: `block` (pre-registered) and `block_tv_dm` (replaces the pre-registered `block_tv`,
+which is not break-free; see PHASE2_STEP3_RESULTS.md)."""
 from __future__ import annotations
 
 import numpy as np
@@ -44,6 +47,12 @@ def _pelt_all(ts: pd.DataFrame) -> dict:
     return res
 
 
+def _days(td: pd.Series) -> pd.Series:
+    """Timedelta -> fractional days (Series.dt.days truncates, which would count a
+    90.9-day error as 90 and inflate detections at the +-tol boundary)."""
+    return td.dt.total_seconds() / 86400
+
+
 def _score(det, pelt, true_dates, tol_days, dbic_hi):
     """Counts/rates for BIC (current rule and dBIC >= dbic_hi) and PELT."""
     n = len(det)
@@ -53,7 +62,7 @@ def _score(det, pelt, true_dates, tol_days, dbic_hi):
                        (f"bic_dbic{dbic_hi}", (det.dBIC >= dbic_hi) & big)):
         r = {"flagged": int(flag.sum()), "flag_rate": round(float(flag.mean()), 4)}
         if true_dates is not None:
-            err = (pd.to_datetime(det.break_date) - true_dates.reindex(det.index)).abs().dt.days
+            err = _days(pd.to_datetime(det.break_date) - true_dates.reindex(det.index)).abs()
             hit = flag & (err <= tol_days)
             r.update(detected=int(hit.sum()), detection_rate=round(float(hit.mean()), 4),
                      median_abs_date_error_d=float(err[flag].median()) if flag.any() else None)
@@ -66,7 +75,7 @@ def _score(det, pelt, true_dates, tol_days, dbic_hi):
         errs = {}
         for uid, br in pelt.items():
             if br:
-                errs[uid] = min(abs((pd.Timestamp(b) - true_dates[uid]).days) for b in br)
+                errs[uid] = min(abs((pd.Timestamp(b) - true_dates[uid]).total_seconds()) / 86400 for b in br)
         e = pd.Series(errs, dtype=float).reindex(det.index)
         hit = e <= tol_days
         r.update(detected=int(hit.sum()), detection_rate=round(float(hit.mean()), 4),
@@ -76,7 +85,7 @@ def _score(det, pelt, true_dates, tol_days, dbic_hi):
 
 
 def run_benchmark(ts: pd.DataFrame, track: pd.Series, n_per_track=1000, dvs=(3.0, 5.0, 10.0),
-                  bases=("block", "block_tv"), seed=2, tol_days=90, dbic_hi=30) -> dict:
+                  bases=("block", "block_tv_dm"), seed=2, tol_days=90, dbic_hi=30) -> dict:
     ts = chronological(ts)
     sample = sample_series(ts, track, n_per_track, seed)
     rng = np.random.default_rng(seed)

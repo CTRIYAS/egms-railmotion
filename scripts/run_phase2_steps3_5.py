@@ -15,6 +15,8 @@ import geopandas as gpd
 import pandas as pd
 
 from railmotion.audit import audit
+from railmotion.config import FROZEN_RANK_RULE
+from railmotion.evidence import rank, segment_table
 from railmotion.benchmark import run_benchmark
 from railmotion.calibrate import ALL_NULL_TYPES, TV_NULL_TYPES, calibrate, null_detections
 from railmotion.corridor import fetch_osm_stations_pbf
@@ -50,8 +52,15 @@ repro = {"clip_dir": os.path.basename(CL), "candidates": int(chk.candidate.sum()
          "candidate_flags_identical": bool((chk.candidate == pe.candidate.loc[chk.index]).all()),
          "break_dates_identical_to_day": bool((pd.to_datetime(chk.break_date).dt.floor("D")
                                               == pd.to_datetime(pe.break_date.loc[chk.index]).dt.floor("D")).all())}
+v3 = pe.loc[chk.index]
+repro["max_abs_diff_dBIC"] = float((chk.dBIC - v3.dBIC).abs().max())
+repro["max_abs_diff_delta_v"] = float((chk.delta_v - v3.delta_v).abs().max())
 print("REPRO", json.dumps(repro))
-assert repro["candidate_flags_identical"], "series do not reproduce v3 candidates"
+assert len(chk) == len(pe), "detector output does not cover every v3 point"
+assert repro["candidate_flags_identical"], "series do not reproduce v3 candidate flags"
+assert repro["break_dates_identical_to_day"], "series do not reproduce v3 break dates"
+assert repro["max_abs_diff_dBIC"] < 1e-6 and repro["max_abs_diff_delta_v"] < 1e-6, \
+    "series do not reproduce v3 detector values"
 
 # --- step 3 -------------------------------------------------------------------------
 cal_tv = calibrate(ts, seed=1, kinds=TV_NULL_TYPES)
@@ -83,4 +92,15 @@ step5 = audit(pe, ranked)
 step5["code_commit"] = COMMIT
 json.dump(step5, open(f"{O}/phase2_rank_audit.json", "w"), indent=1)
 print("STEP5", json.dumps(step5, separators=(",", ":")))
+# --- frozen ranking (PHASE2_DECISIONS.md, committed before this is computed) ---------
+fr = rank(segment_table(pe), FROZEN_RANK_RULE)
+fr.to_csv(f"{O}/segments_ranked_frozen.csv")
+top = lambda c: set(fr.sort_values(c).index[:25])
+frozen = {"rule": FROZEN_RANK_RULE, "code_commit": COMMIT, "segments": int(len(fr)),
+          "rank_A_vs_B_spearman": round(float(fr.rank_A.corr(fr.rank_B, method="spearman")), 4),
+          "rank_A_B_top25_overlap": len(top("rank_A") & top("rank_B")),
+          "rank_B_v1_vs_v2_spearman": round(float(ranked.rank_B.reindex(fr.index).corr(fr.rank_B, method="spearman")), 4),
+          "top10_rank_B": [int(i) for i in fr.sort_values("rank_B").index[:10]]}
+json.dump(frozen, open(f"{O}/phase2_frozen_ranking.json", "w"), indent=1)
+print("FROZEN", json.dumps(frozen))
 print("ALL3 DONE", round(time.time() - T0), "s")

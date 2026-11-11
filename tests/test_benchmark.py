@@ -40,3 +40,15 @@ def test_run_benchmark_detects_large_breaks_and_counts_are_consistent():
     for k in ("bic_dbic10", "bic_dbic30", "pelt"):
         assert big[k]["detected"] <= big[k]["flagged"] or k == "pelt"
         assert round(big[k]["flagged"] / 40, 4) == big[k]["flag_rate"]
+
+
+def test_date_error_is_not_truncated_at_tolerance_boundary():
+    from railmotion.benchmark import _score
+    idx = ["a", "b"]
+    true = pd.Series([pd.Timestamp("2022-01-01")] * 2, index=idx)
+    det = pd.DataFrame({"break_date": [pd.Timestamp("2022-01-01") + pd.Timedelta(days=90.9),
+                                       pd.Timestamp("2022-01-01") + pd.Timedelta(days=89.9)],
+                        "candidate": [True, True], "dBIC": [50.0, 50.0], "delta_v": [5.0, 5.0]}, index=idx)
+    pelt = {"a": [true["a"] + pd.Timedelta(days=90.9)], "b": [true["b"] - pd.Timedelta(days=89.9)]}
+    r = _score(det, pelt, true, tol_days=90, dbic_hi=30)
+    assert r["bic_dbic10"]["detected"] == 1 and r["pelt"]["detected"] == 1

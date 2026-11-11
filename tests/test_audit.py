@@ -45,3 +45,18 @@ def test_audit_runs_and_recomputes_score_b():
     o = a["pooling"]["ASC"]["other_track_share_of_neighbours"]
     assert 0 <= o["q50"] <= 1
     assert a["ties"]["segments"] == len(ranked)
+
+
+def test_rank_v2_uses_percentiles_for_all_evidence_terms():
+    pe = _pe()
+    seg = segment_table(pe)
+    r1, r2 = rank(seg, "v1"), rank(seg, "v2")
+    pct = lambda x: x.rank(pct=True).fillna(0)
+    s = seg.copy()
+    evid = (pct(s.cand_share) + pct(s.nb_agree) + pct(s.geo_agree)) / 3
+    exp = pct(s.max_strength.fillna(0)) * (0.5 + 0.5 * evid)
+    assert np.allclose(r2.score_B.loc[exp.index], exp)
+    assert np.allclose(r1.score_A, r2.score_A.loc[r1.index])       # Rank A unchanged
+    import pytest
+    with pytest.raises(ValueError):
+        rank(seg, "v3")

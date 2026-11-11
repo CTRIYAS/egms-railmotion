@@ -76,9 +76,18 @@ def segment_table(pe: pd.DataFrame) -> pd.DataFrame:
     return seg
 
 
-def rank(seg: pd.DataFrame) -> pd.DataFrame:
-    """Rank A = detector only. Rank B = detector + evidence (fixed rule, v1).
+def rank(seg: pd.DataFrame, rule: str = "v1") -> pd.DataFrame:
+    """Rank A = detector only. Rank B = detector + evidence.
+
+    rule="v1": evidence = mean(percentile of candidate share, raw neighbour agreement,
+               raw cross-geometry agreement). Phase 1 outputs; kept so they regenerate.
+               The audit (PHASE2_RANK_AUDIT.md) showed the raw agreement shares barely
+               influence Rank B.
+    rule="v2": FROZEN rule (reports/PHASE2_DECISIONS.md): all three evidence terms as
+               percentiles across segments, equal weights.
     Returns an empty frame (with score/rank columns) when there is nothing to rank."""
+    if rule not in ("v1", "v2"):
+        raise ValueError(rule)
     s = seg.copy()
     for col in CAND_COLS + ("cand_share",):
         if col not in s:
@@ -89,7 +98,10 @@ def rank(seg: pd.DataFrame) -> pd.DataFrame:
         return s
     s["score_A"] = s.max_strength.fillna(0)
     pct = lambda x: x.rank(pct=True).fillna(0)
-    evid = (pct(s.cand_share) + s.nb_agree.fillna(0) + s.geo_agree.fillna(0)) / 3
+    if rule == "v1":
+        evid = (pct(s.cand_share) + s.nb_agree.fillna(0) + s.geo_agree.fillna(0)) / 3
+    else:
+        evid = (pct(s.cand_share) + pct(s.nb_agree) + pct(s.geo_agree)) / 3
     s["score_B"] = pct(s.score_A) * (0.5 + 0.5 * evid)
     s["rank_A"] = s.score_A.rank(ascending=False, method="first")
     s["rank_B"] = s.score_B.rank(ascending=False, method="first")
