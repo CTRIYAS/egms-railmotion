@@ -56,3 +56,44 @@ def test_train_threshold_and_evaluate():
     allb = res["by_base"]["all"]
     n_test_breaks = int(((split == "test") & (info.label == 1)).sum())
     assert sum(v["n"] for k, v in allb.items() if k.startswith("dv_")) == n_test_breaks
+
+
+def test_cv_folds_roles_and_buffer():
+    from railmotion.lgbm import cv_folds, fold_roles
+    seg = pd.Series(np.repeat(np.arange(284), 3))
+    block, fold = cv_folds(seg)
+    assert block.nunique() == 15 and fold.nunique() == 5
+    assert (pd.crosstab(block, fold) > 0).sum(1).max() == 1
+    for k in range(5):
+        role = fold_roles(seg, block, fold, k)
+        test_segs = set(seg[role == "test"])
+        trval = seg[role.isin(["train", "val"])]
+        assert min(abs(s - t) for s in set(trval) for t in test_segs) >= 3   # 2-segment buffer
+        assert (role == "val").sum() > 0 and (role == "train").sum() > 0
+    # every series is test exactly once
+    tested = sum((fold_roles(seg, block, fold, k) == "test").astype(int) for k in range(5))
+    assert (tested == 1).all()
+
+
+def test_far_threshold_matches_rate():
+    from railmotion.lgbm import far_threshold
+    s = pd.Series(np.random.default_rng(0).normal(size=1000))
+    t = far_threshold(s, 0.05)
+    assert abs((s >= t).mean() - 0.05) <= 0.002
+
+
+def test_run_cv_end_to_end():
+    from railmotion.lgbm import evaluate_cv, run_cv
+    ts, meta = _real(n=2400)
+    meta["seg_id"] = np.random.default_rng(1).integers(0, 284, len(meta))
+    ser, info = build_dataset(ts, meta, n_per_track=1200, seed=3)
+    F = features(ser)
+    P, per_fold = run_cv(F, info)
+    assert len(P) == len(info) and P.index.is_unique
+    res = evaluate_cv(P, F, info, n_boot=100)
+    assert res["n_blocks"] == 15
+    allb = res["by_base"]["all"]
+    assert sum(v["n"] for k, v in allb.items() if k.startswith("dv_")) == int(info.label.sum())
+    assert set(res["auc_pooled"]["roc"]) == {"lgbm", "bic_raw", "bic_rule_ordered"}
+    for f in per_fold.values():
+        assert f["n_buffer"] > 0

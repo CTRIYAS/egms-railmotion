@@ -206,3 +206,123 @@ def evaluate(prob, F, info, split, block, thr, tol_days=90, n_boot=2000, seed=3)
                   "bic_pr": round(float(average_precision_score(yt, s_bic)), 4),
                   "bic_score": "dBIC, set below the minimum where |dv| < 3 (candidate rule order)"}
     return res
+
+
+# ------------------------------------------------- spatial CV (PHASE3_CV_PLAN.md)
+CV_DV_BINS = (2, 3, 4, 6, 8, 12)
+
+
+def cv_folds(seg_id: pd.Series, block_segments=20, n_folds=5, seed=3) -> tuple[pd.Series, pd.Series]:
+    """Block id and fold id per series; blocks shuffled into n_folds groups."""
+    blk = (seg_id // block_segments).astype(int)
+    ub = np.array(sorted(blk.unique()))
+    rng = np.random.default_rng(seed)
+    rng.shuffle(ub)
+    fmap = {b: k for k, grp in enumerate(np.array_split(ub, n_folds)) for b in grp}
+    return blk.rename("block"), blk.map(fmap).rename("fold")
+
+
+def fold_roles(seg_id: pd.Series, block: pd.Series, fold: pd.Series, k: int, n_folds=5,
+               block_segments=20, buffer_segments=2) -> pd.Series:
+    """train / val / test / buffer for fold k. Buffer = series within buffer_segments of a
+    test-block segment (excluded from train and val; not tested in this fold)."""
+    test_blocks = set(block[fold == k])
+    test_segs = np.concatenate([np.arange(b * block_segments, (b + 1) * block_segments) for b in test_blocks])
+    near = np.unique(np.concatenate([test_segs + o for o in range(-buffer_segments, buffer_segments + 1)]))
+    buf = seg_id.isin(near) & (fold != k)
+    role = pd.Series("train", index=seg_id.index)
+    role[fold == (k + 1) % n_folds] = "val"
+    role[fold == k] = "test"
+    role[buf] = "buffer"
+    return role
+
+
+def far_threshold(score: pd.Series, far: float) -> float:
+    """Threshold t with mean(score >= t) ~= far on the given (break-free) scores."""
+    p0 = np.sort(score.values)
+    if far <= 0:
+        return float(np.nextafter(p0.max(), np.inf))
+    k = int(np.ceil((1 - far) * len(p0)))
+    return float(p0[min(k, len(p0) - 1)])
+
+
+def run_cv(F: pd.DataFrame, info: pd.DataFrame, n_folds=5, buffer_segments=2, seed=3):
+    """Returns (pooled frame, per-fold dict). Pooled: one test prediction per series."""
+    from sklearn.metrics import average_precision_score, roc_auc_score
+    block, fold = cv_folds(info.seg_id, n_folds=n_folds, seed=seed)
+    rows, per_fold = [], {}
+    for k in range(n_folds):
+        role = fold_roles(info.seg_id, block, fold, k, n_folds, buffer_segments=buffer_segments)
+        model = train(F, info.label, role)
+        prob = pd.Series(model.predict(F[FEATURES], num_iteration=model.best_iteration), index=F.index)
+        v0 = (role == "val") & (info.label == 0)
+        far = float(F.loc[v0, "bic_candidate"].mean())
+        thr = far_threshold(prob[v0], far)
+        tau = far_threshold(F.loc[v0, "dBIC"], far)
+        te = role == "test"
+        d = pd.DataFrame({"fold": k, "block": block[te], "prob": prob[te],
+                          "lgbm": prob[te] >= thr, "bic_rule": F.loc[te, "bic_candidate"].astype(bool),
+                          "bic_raw_thr": F.loc[te, "dBIC"] >= tau}, index=F.index[te])
+        rows.append(d)
+        y = info.label[te]
+        per_fold[str(k)] = {
+            "blocks": sorted(int(b) for b in set(block[te])), "n_train": int((role == "train").sum()),
+            "n_val": int((role == "val").sum()), "n_test": int(te.sum()), "n_buffer": int((role == "buffer").sum()),
+            "best_iteration": int(model.best_iteration), "val_far_rule": round(far, 4),
+            "lgbm_threshold": thr, "dbic_tau": round(tau, 3),
+            "test_far": {m: round(float(d.loc[y == 0, m].mean()), 4) for m in ("lgbm", "bic_rule", "bic_raw_thr")},
+            "test_detect": {m: round(float(d.loc[y == 1, m].mean()), 4) for m in ("lgbm", "bic_rule", "bic_raw_thr")},
+            "roc_auc": {"lgbm": round(float(roc_auc_score(y, d.prob)), 4),
+                        "bic_raw": round(float(roc_auc_score(y, F.loc[te, "dBIC"])), 4)}}
+    return pd.concat(rows).loc[lambda x: ~x.index.duplicated()], per_fold
+
+
+def evaluate_cv(P: pd.DataFrame, F: pd.DataFrame, info: pd.DataFrame, tol_days=90, n_boot=2000, seed=3):
+    """Pooled CV comparison with a bootstrap over corridor blocks."""
+    from sklearn.metrics import average_precision_score, roc_auc_score
+    info = info.loc[P.index]
+    Fp = F.loc[P.index]
+    dok = _date_ok(Fp, info, tol_days)
+    bins = pd.cut(info.dv.abs(), CV_DV_BINS, include_lowest=True, right=False)
+    blocks = np.array(sorted(P.block.unique()))
+    bidx = pd.Series(np.searchsorted(blocks, P.block.values), index=P.index)
+    rng = np.random.default_rng(seed)
+    W = np.stack([np.bincount(rng.integers(0, len(blocks), len(blocks)), minlength=len(blocks))
+                  for _ in range(n_boot)])                                     # n_boot x n_blocks
+    methods = ("lgbm", "bic_rule", "bic_raw_thr")
+
+    def summary(mask):
+        cnt = lambda s: np.bincount(bidx[mask & s].values, minlength=len(blocks)).astype(float)
+        n = cnt(pd.Series(True, index=P.index))
+        r = {"n": int(n.sum())}
+        rate = {}
+        for m in methods:
+            for tag, s in ((m, P[m]), (m + "_date_ok", P[m] & dok)):
+                c = cnt(s)
+                r[tag] = int(c.sum())
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    rate[tag] = (W @ c) / (W @ n)
+        for a, b in (("lgbm", "bic_rule"), ("lgbm", "bic_raw_thr")):
+            for suf in ("", "_date_ok"):
+                dd = rate[a + suf] - rate[b + suf]
+                dd = dd[np.isfinite(dd)]
+                r[f"diff_{a}_minus_{b}{suf}_ci95"] = [round(float(x), 4) for x in np.quantile(dd, [0.025, 0.975])] if len(dd) else None
+        return r
+
+    out = {"n_blocks": int(len(blocks)), "n_series": int(len(P)), "by_base": {}}
+    for base in BASES + ("all",):
+        bm = pd.Series(True, index=P.index) if base == "all" else (info.base == base)
+        o = {"break_free": summary(bm & (info.label == 0))}
+        for b in bins.cat.categories:
+            o[f"dv_{b.left:g}-{b.right:g}"] = summary(bm & (info.label == 1) & (bins == b))
+        out["by_base"][base] = o
+    y = info.label
+    rule_ordered = Fp.dBIC.where(Fp.abs_dv >= 3, Fp.dBIC.min() - 1)
+    out["auc_pooled"] = {
+        "roc": {"lgbm": round(float(roc_auc_score(y, P.prob)), 4), "bic_raw": round(float(roc_auc_score(y, Fp.dBIC)), 4),
+                "bic_rule_ordered": round(float(roc_auc_score(y, rule_ordered)), 4)},
+        "pr": {"lgbm": round(float(average_precision_score(y, P.prob)), 4),
+               "bic_raw": round(float(average_precision_score(y, Fp.dBIC)), 4),
+               "bic_rule_ordered": round(float(average_precision_score(y, rule_ordered)), 4)},
+        "note": "LightGBM probabilities pooled across 5 fold models; per-fold AUCs in per_fold"}
+    return out
