@@ -1,0 +1,20 @@
+{
+ "rule": "v2",
+ "code_commit": "7060ca5",
+ "segments": 284,
+ "rank_A_vs_B_spearman": 0.9619,
+ "rank_A_B_top25_overlap": 14,
+ "rank_B_v1_vs_v2_spearman": 0.9904,
+ "top10_rank_B": [
+  150,
+  149,
+  148,
+  15,
+  271,
+  281,
+  1,
+  213,
+  105,
+  274
+ ]
+}

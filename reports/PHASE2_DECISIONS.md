@@ -23,3 +23,6 @@ Any later change to this baseline needs a new dated entry here, made before revi
 
 ## Known limitations carried forward
 Source of the excess flags unidentified (26.75 % real vs ≤ 1.4 % under break-free nulls); 2024 flag peak unexplained; possible duplicate measurements across overlapping bursts unchecked; LOS only, no decomposition.
+
+## Outcome (computed after this record was committed, 7060ca5)
+Frozen ranking v2 on the v3 data (`results/phase2_frozen_ranking.json`): Rank A vs Rank B Spearman 0.962, top-25 overlap 14 of 25; Rank B v1 vs v2 Spearman 0.990. Rank B top 10: 150, 149, 148, 15, 271, 281, 1, 213, 105, 274. The same run reproduced the v3 detector output exactly (identical flags and break dates, maximum dBIC and Δv difference 0.0) and reproduced the step-3 and step-5 results unchanged.
