@@ -20,6 +20,19 @@ import pandas as pd
 from .detect import YEAR, _design, chronological, detect_points_fast
 
 NULL_TYPES = ("iid", "ar1", "block")
+TV_NULL_TYPES = ("ar1_tv", "block_tv")       # time-varying noise (Phase 2 step 3)
+ALL_NULL_TYPES = NULL_TYPES + TV_NULL_TYPES
+
+
+def year_windows(dates, min_epochs=20) -> np.ndarray:
+    """Window id per epoch: consecutive 365.25-day windows from the first acquisition;
+    a final window with fewer than `min_epochs` epochs is merged into the previous one."""
+    d = pd.DatetimeIndex(dates)
+    w = np.floor((d - d[0]).days.values / YEAR).astype(int)
+    last = w.max()
+    if last > 0 and (w == last).sum() < min_epochs:
+        w[w == last] = last - 1
+    return w
 
 
 def no_break_fit(ts: pd.DataFrame):
@@ -57,7 +70,7 @@ def lag1_autocorr(res: pd.DataFrame) -> pd.Series:
 def make_null(ts: pd.DataFrame, kind: str, rng: np.random.Generator, block: int = 10):
     """Null (no-break) version of each real series: fitted signal + new noise of `kind`.
     Vectorised over series that share the same observed epochs (one group per track)."""
-    if kind not in NULL_TYPES:
+    if kind not in ALL_NULL_TYPES:
         raise ValueError(kind)
     cols_in = ts.columns
     ts = chronological(ts)               # noise is generated in date order
@@ -87,6 +100,28 @@ def make_null(ts: pd.DataFrame, kind: str, rng: np.random.Generator, block: int 
             innov = z * sd_all * np.sqrt(1 - phi ** 2)
             for k in range(1, n):
                 e[:, k] = phi[:, 0] * e[:, k - 1] + innov[:, k]
+        elif kind == "ar1_tv":
+            phi = np.clip((rc[:, 1:] * rc[:, :-1]).sum(1) / (rc * rc).sum(1), -0.99, 0.99)[:, None]
+            win = year_windows(ts.columns[cols])
+            sd_k = np.empty((m, n))
+            for w in np.unique(win):
+                sd_k[:, win == w] = rc[:, win == w].std(1, keepdims=True)
+            z = rng.normal(0, 1, (m, n))
+            e = np.empty((m, n))
+            e[:, 0] = z[:, 0] * sd_k[:, 0]
+            scale = np.sqrt(1 - phi[:, 0] ** 2)
+            for k in range(1, n):
+                e[:, k] = phi[:, 0] * e[:, k - 1] + z[:, k] * sd_k[:, k] * scale
+        elif kind == "block_tv":  # circular block bootstrap within each acquisition-year window
+            win = year_windows(ts.columns[cols])
+            e = np.empty((m, n))
+            for w in np.unique(win):
+                pos = np.where(win == w)[0]
+                nw = len(pos)
+                nb = int(np.ceil(nw / block))
+                starts = rng.integers(0, nw, (m, nb))
+                idx = ((starts[:, :, None] + np.arange(block)[None, None, :]).reshape(m, -1)[:, :nw]) % nw
+                e[:, pos] = np.take_along_axis(rc[:, pos], idx, axis=1)
         else:  # circular block bootstrap, independent per series
             nb = int(np.ceil(n / block))
             starts = rng.integers(0, n, (m, nb))
@@ -122,7 +157,7 @@ def epoch_groups(ts: pd.DataFrame):
 
 
 def calibrate(ts: pd.DataFrame, seed: int = 0, thresholds=(10, 30, 50, 100),
-              quantiles=(0.95, 0.99), min_dv=3.0) -> dict:
+              quantiles=(0.95, 0.99), min_dv=3.0, kinds=NULL_TYPES) -> dict:
     """Run the detector on the real series and on each null type.
 
     Returns FAR per threshold (rates rounded to 4 decimals, so 0.0 can mean a rounded
@@ -132,21 +167,21 @@ def calibrate(ts: pd.DataFrame, seed: int = 0, thresholds=(10, 30, 50, 100),
     are identical to processing the pooled frame (see tests)."""
     ts = chronological(ts)
     rng = np.random.default_rng(seed)
-    real, lag1, nulls = [], [], {k: [] for k in NULL_TYPES}
+    real, lag1, nulls = [], [], {k: [] for k in kinds}
     for g in epoch_groups(ts):
         real.append(detect_points_fast(g))
         lag1.append(lag1_autocorr(no_break_fit(g)[1]))
-        for kind in NULL_TYPES:
+        for kind in kinds:
             nulls[kind].append(detect_points_fast(make_null(g, kind, rng)))
     real = pd.concat(real).loc[lambda d: ~d.index.duplicated()]
     lag1 = pd.concat(lag1)
     out = {"n_series": int(len(real)),
-           "n_epoch_groups": len(nulls["iid"]),
+           "n_epoch_groups": len(nulls[kinds[0]]),
            "real_flag_rate": far_table(real, thresholds, min_dv),
            "real_flag_count": flag_counts(real, thresholds, min_dv),
            "residual_lag1_q10_q50_q90": [round(float(x), 3) for x in lag1.quantile([.1, .5, .9])],
            "nulls": {}}
-    for kind in NULL_TYPES:
+    for kind in kinds:
         det = pd.concat(nulls[kind])
         big = det.delta_v.abs() >= min_dv
         score = det.dBIC.where(big, -np.inf)
@@ -158,3 +193,16 @@ def calibrate(ts: pd.DataFrame, seed: int = 0, thresholds=(10, 30, 50, 100),
                                        for q in quantiles},
         }
     return out
+
+
+def null_detections(ts: pd.DataFrame, kinds=ALL_NULL_TYPES, seed: int = 1, block: int = 10) -> dict:
+    """Detector output (incl. best-break dates) on the real series and on each null,
+    processed per epoch group. Returns {"real": det, kind: det, ...}."""
+    ts = chronological(ts)
+    rng = np.random.default_rng(seed)
+    out = {"real": []} | {k: [] for k in kinds}
+    for g in epoch_groups(ts):
+        out["real"].append(detect_points_fast(g))
+        for kind in kinds:
+            out[kind].append(detect_points_fast(make_null(g, kind, rng, block)))
+    return {k: pd.concat(v).loc[lambda d: ~d.index.duplicated()] for k, v in out.items()}

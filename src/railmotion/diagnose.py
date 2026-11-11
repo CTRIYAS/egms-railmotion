@@ -146,3 +146,78 @@ def run_all(pe, segments, stations) -> tuple[dict, pd.DataFrame]:
            "D4_calendar_month": calendar_months(pe),
            "D5_station_vs_open": station_vs_open(pe, ss)}
     return rep, break_months(pe)
+
+
+# ---------------------------------------------------------------- Phase 2 step 3
+def edge_months(real_det: pd.DataFrame, track: pd.Series) -> dict:
+    """First and last allowed break month per track, from the real best-break range."""
+    m = _month(real_det.break_date).groupby(track.reindex(real_det.index).values)
+    return {str(t): (str(g.min()), str(g.max())) for t, g in m}
+
+
+def timing_vs_nulls(dets: dict, track: pd.Series, min_flags: int = 50) -> dict:
+    """3b: per source (real + nulls) and track, share of best breaks in the edge months,
+    over all series and over flagged series. Flagged shares with < min_flags flags are
+    reported as None (count kept). Real data also gets the non-candidate share."""
+    edges = edge_months(dets["real"], track)
+    out = {"edge_months": edges}
+    for src, det in dets.items():
+        d = det.assign(track=track.reindex(det.index).astype(str).values,
+                       month=_month(det.break_date).astype(str))
+        res = {}
+        for t, g in d.groupby("track"):
+            e = g.month.isin(edges[t])
+            f = g.candidate.astype(bool)
+            r = {"n_series": int(len(g)), "edge_share_all": round(float(e.mean()), 4),
+                 "n_flagged": int(f.sum()), "n_flagged_edge": int((e & f).sum()),
+                 "edge_share_flagged": round(float(e[f].mean()), 4) if f.sum() >= min_flags else None}
+            if src == "real":
+                r["edge_share_non_candidates"] = round(float(e[~f].mean()), 4)
+            res[t] = r
+        out[src] = res
+    return out
+
+
+def break_year_counts(dets: dict, track: pd.Series) -> dict:
+    """3c: flagged series per track and best-break year, as counts and as a share of ALL
+    eligible series of the track (the detector chooses the year, so the share of series
+    breaking in that year would be misleading)."""
+    out = {}
+    for src, det in dets.items():
+        d = det.assign(track=track.reindex(det.index).astype(str).values,
+                       year=pd.to_datetime(det.break_date).dt.year)
+        res = {}
+        for t, g in d.groupby("track"):
+            f = g[g.candidate.astype(bool)]
+            cnt = f.year.value_counts().sort_index()
+            res[t] = {"n_series": int(len(g)),
+                      "flagged_by_year": {str(y): int(c) for y, c in cnt.items()},
+                      "share_of_all_series_by_year": {str(y): round(c / len(g), 5) for y, c in cnt.items()}}
+        out[src] = res
+    out["note"] = "Allowed break window Jun 2021 - May 2025: 2021 and 2025 are partial years."
+    return out
+
+
+def station_vs_open_blocks(pe: pd.DataFrame, seg_station: pd.Series, block_segments=(8, 20),
+                           n_boot=2000, seed=0) -> dict:
+    """3d: station - open-line difference in pooled candidate share with a moving-block
+    bootstrap over the corridor's segment sequence (contiguous blocks of segments)."""
+    g = pe.groupby("seg_id").candidate.agg(["sum", "size"]).sort_index()
+    st = seg_station.reindex(g.index).notna().values
+    S, N = g["sum"].values.astype(float), g["size"].values.astype(float)
+    n = len(g)
+    est = S[st].sum() / N[st].sum() - S[~st].sum() / N[~st].sum()
+    out = {"estimate": round(float(est), 4), "unit": "contiguous blocks of 250 m segments along the corridor"}
+    for L in block_segments:
+        rng = np.random.default_rng(seed)
+        k = int(np.ceil(n / L))
+        starts = rng.integers(0, n - L + 1, (n_boot, k))
+        idx = (starts[:, :, None] + np.arange(L)[None, None, :]).reshape(n_boot, -1)[:, :n]
+        ss, nn, sm = S[idx], N[idx], st[idx]
+        with np.errstate(invalid="ignore", divide="ignore"):
+            a = (ss * sm).sum(1) / (nn * sm).sum(1)
+            b = (ss * ~sm).sum(1) / (nn * ~sm).sum(1)
+        diff = (a - b)[np.isfinite(a - b)]
+        out[f"block_{L}_segments"] = {"block_km": L * 0.25, "n_valid_resamples": int(len(diff)),
+                                      "ci95": [round(float(x), 4) for x in np.quantile(diff, [0.025, 0.975])]}
+    return out
