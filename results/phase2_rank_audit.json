@@ -1,0 +1,103 @@
+{
+ "score_scaling": {
+  "terms": {
+   "pct_cand_share": {
+    "q10": 0.1032,
+    "q50": 0.5018,
+    "q90": 0.9004,
+    "sd": 0.2892,
+    "n": 284
+   },
+   "nb_agree": {
+    "q10": 0.0253,
+    "q50": 0.0462,
+    "q90": 0.079,
+    "sd": 0.0337,
+    "n": 284
+   },
+   "geo_agree": {
+    "q10": 0.0187,
+    "q50": 0.0378,
+    "q90": 0.0734,
+    "sd": 0.024,
+    "n": 284
+   }
+  },
+  "share_of_evidence_variance": {
+   "pct_cand_share": 0.8794,
+   "nb_agree": 0.0599,
+   "geo_agree": 0.0607
+  },
+  "spearman_rankB_vs_without_term": {
+   "pct_cand_share": 0.9908,
+   "nb_agree": 0.9985,
+   "geo_agree": 0.9987
+  },
+  "check_recomputed_score_B_matches": true
+ },
+ "neighbour_counts": {
+  "candidates": 37600,
+  "nb_n": {
+   "q10": 33.0,
+   "q50": 70.0,
+   "q90": 121.0,
+   "sd": 34.963,
+   "n": 37600
+  },
+  "geo_n": {
+   "q10": 75.0,
+   "q50": 197.0,
+   "q90": 362.0,
+   "sd": 115.7054,
+   "n": 37600
+  },
+  "candidates_nb_n_zero": 16,
+  "candidates_geo_n_zero": 2,
+  "segments_nb_agree_nan": 0,
+  "segments_geo_agree_nan": 0,
+  "nan_handling": "point NaN (no neighbours) is skipped in the segment mean; a segment whose candidates all lack neighbours gets NaN, filled with 0 in rank()"
+ },
+ "pooling": {
+  "ASC": {
+   "other_track_share_of_neighbours": {
+    "q10": 0.2424,
+    "q50": 0.4595,
+    "q90": 0.625,
+    "sd": 0.1655,
+    "n": 17732
+   }
+  },
+  "DSC": {
+   "other_track_share_of_neighbours": {
+    "q10": 0.3478,
+    "q50": 0.4853,
+    "q90": 0.6182,
+    "sd": 0.109,
+    "n": 19852
+   }
+  },
+  "candidates_nb_agree_pooled": {
+   "q10": 0.0,
+   "q50": 0.0354,
+   "q90": 0.1074,
+   "sd": 0.0497,
+   "n": 37584
+  },
+  "candidates_nb_agree_same_track": {
+   "q10": 0.0,
+   "q50": 0.04,
+   "q90": 0.1429,
+   "sd": 0.0678,
+   "n": 37573
+  },
+  "segment_nb_agree_spearman_pooled_vs_same_track": 0.9478
+ },
+ "ties": {
+  "segments": 284,
+  "tied_score_A": 0,
+  "tied_score_B": 0,
+  "segments_without_candidates": 0,
+  "tie_break": "rank(method='first'): ties broken by table order (segment order)"
+ },
+ "code_commit": "225eb8c"
+}

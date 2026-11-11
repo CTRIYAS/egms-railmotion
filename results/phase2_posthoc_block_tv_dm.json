@@ -1,0 +1,275 @@
+{
+ "status": "POST-HOC, not pre-registered",
+ "reason": "block_tv keeps each acquisition-year window's mean residual (year-scale departures from the no-break model), so it is not break-free by construction",
+ "code_commit": "4a69e0d",
+ "seed": 1,
+ "calibration": {
+  "n_series": 140563,
+  "n_epoch_groups": 7,
+  "real_flag_rate": {
+   "10": 0.2675,
+   "30": 0.1332,
+   "50": 0.0717,
+   "100": 0.0187
+  },
+  "real_flag_count": {
+   "10": 37600,
+   "30": 18716,
+   "50": 10076,
+   "100": 2625
+  },
+  "residual_lag1_q10_q50_q90": [
+   0.022,
+   0.199,
+   0.45
+  ],
+  "nulls": {
+   "block_tv_dm": {
+    "n_series": 140563,
+    "far": {
+     "10": 0.0089,
+     "30": 0.0009,
+     "50": 0.0001,
+     "100": 0.0
+    },
+    "flag_count": {
+     "10": 1250,
+     "30": 120,
+     "50": 13,
+     "100": 2
+    },
+    "dBIC_threshold_for_far": {
+     "0.05": -0.49,
+     "0.01": 9.21
+    }
+   }
+  }
+ },
+ "timing_vs_real": {
+  "edge_months": {
+   "15": [
+    "2021-06",
+    "2025-05"
+   ],
+   "66": [
+    "2021-06",
+    "2025-05"
+   ],
+   "88": [
+    "2021-06",
+    "2025-05"
+   ],
+   "139": [
+    "2021-06",
+    "2025-05"
+   ]
+  },
+  "real": {
+   "139": {
+    "n_series": 33559,
+    "edge_share_all": 0.2239,
+    "n_flagged": 9002,
+    "n_flagged_edge": 1048,
+    "edge_share_flagged": 0.1164,
+    "edge_share_non_candidates": 0.2633
+   },
+   "15": {
+    "n_series": 31809,
+    "edge_share_all": 0.2062,
+    "n_flagged": 8117,
+    "n_flagged_edge": 871,
+    "edge_share_flagged": 0.1073,
+    "edge_share_non_candidates": 0.24
+   },
+   "66": {
+    "n_series": 40993,
+    "edge_share_all": 0.2073,
+    "n_flagged": 10857,
+    "n_flagged_edge": 1349,
+    "edge_share_flagged": 0.1243,
+    "edge_share_non_candidates": 0.2373
+   },
+   "88": {
+    "n_series": 34202,
+    "edge_share_all": 0.1976,
+    "n_flagged": 9624,
+    "n_flagged_edge": 1002,
+    "edge_share_flagged": 0.1041,
+    "edge_share_non_candidates": 0.2342
+   }
+  },
+  "block_tv_dm": {
+   "139": {
+    "n_series": 33559,
+    "edge_share_all": 0.3337,
+    "n_flagged": 327,
+    "n_flagged_edge": 135,
+    "edge_share_flagged": 0.4128
+   },
+   "15": {
+    "n_series": 31809,
+    "edge_share_all": 0.327,
+    "n_flagged": 251,
+    "n_flagged_edge": 106,
+    "edge_share_flagged": 0.4223
+   },
+   "66": {
+    "n_series": 40993,
+    "edge_share_all": 0.3124,
+    "n_flagged": 377,
+    "n_flagged_edge": 131,
+    "edge_share_flagged": 0.3475
+   },
+   "88": {
+    "n_series": 34202,
+    "edge_share_all": 0.319,
+    "n_flagged": 295,
+    "n_flagged_edge": 113,
+    "edge_share_flagged": 0.3831
+   }
+  }
+ },
+ "break_year_counts": {
+  "real": {
+   "139": {
+    "n_series": 33559,
+    "flagged_by_year": {
+     "2021": 1551,
+     "2022": 1610,
+     "2023": 2012,
+     "2024": 2605,
+     "2025": 1224
+    },
+    "share_of_all_series_by_year": {
+     "2021": 0.04622,
+     "2022": 0.04798,
+     "2023": 0.05995,
+     "2024": 0.07762,
+     "2025": 0.03647
+    }
+   },
+   "15": {
+    "n_series": 31809,
+    "flagged_by_year": {
+     "2021": 1349,
+     "2022": 1552,
+     "2023": 1569,
+     "2024": 2544,
+     "2025": 1103
+    },
+    "share_of_all_series_by_year": {
+     "2021": 0.04241,
+     "2022": 0.04879,
+     "2023": 0.04933,
+     "2024": 0.07998,
+     "2025": 0.03468
+    }
+   },
+   "66": {
+    "n_series": 40993,
+    "flagged_by_year": {
+     "2021": 1919,
+     "2022": 1978,
+     "2023": 2236,
+     "2024": 3196,
+     "2025": 1528
+    },
+    "share_of_all_series_by_year": {
+     "2021": 0.04681,
+     "2022": 0.04825,
+     "2023": 0.05455,
+     "2024": 0.07796,
+     "2025": 0.03727
+    }
+   },
+   "88": {
+    "n_series": 34202,
+    "flagged_by_year": {
+     "2021": 1716,
+     "2022": 1812,
+     "2023": 1883,
+     "2024": 2995,
+     "2025": 1218
+    },
+    "share_of_all_series_by_year": {
+     "2021": 0.05017,
+     "2022": 0.05298,
+     "2023": 0.05506,
+     "2024": 0.08757,
+     "2025": 0.03561
+    }
+   }
+  },
+  "block_tv_dm": {
+   "139": {
+    "n_series": 33559,
+    "flagged_by_year": {
+     "2021": 98,
+     "2022": 30,
+     "2023": 14,
+     "2024": 53,
+     "2025": 132
+    },
+    "share_of_all_series_by_year": {
+     "2021": 0.00292,
+     "2022": 0.00089,
+     "2023": 0.00042,
+     "2024": 0.00158,
+     "2025": 0.00393
+    }
+   },
+   "15": {
+    "n_series": 31809,
+    "flagged_by_year": {
+     "2021": 86,
+     "2022": 23,
+     "2023": 13,
+     "2024": 34,
+     "2025": 95
+    },
+    "share_of_all_series_by_year": {
+     "2021": 0.0027,
+     "2022": 0.00072,
+     "2023": 0.00041,
+     "2024": 0.00107,
+     "2025": 0.00299
+    }
+   },
+   "66": {
+    "n_series": 40993,
+    "flagged_by_year": {
+     "2021": 115,
+     "2022": 31,
+     "2023": 36,
+     "2024": 53,
+     "2025": 142
+    },
+    "share_of_all_series_by_year": {
+     "2021": 0.00281,
+     "2022": 0.00076,
+     "2023": 0.00088,
+     "2024": 0.00129,
+     "2025": 0.00346
+    }
+   },
+   "88": {
+    "n_series": 34202,
+    "flagged_by_year": {
+     "2021": 97,
+     "2022": 16,
+     "2023": 13,
+     "2024": 46,
+     "2025": 123
+    },
+    "share_of_all_series_by_year": {
+     "2021": 0.00284,
+     "2022": 0.00047,
+     "2023": 0.00038,
+     "2024": 0.00134,
+     "2025": 0.0036
+    }
+   }
+  },
+  "note": "Allowed break window Jun 2021 - May 2025: 2021 and 2025 are partial years."
+ }
+}

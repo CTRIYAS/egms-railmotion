@@ -1,0 +1,195 @@
+{
+ "n_per_track": 1000,
+ "seed": 2,
+ "tol_days": 90,
+ "results": {
+  "block": {
+   "no_break": {
+    "n_series": 4000,
+    "bic_dbic10": {
+     "flagged": 138,
+     "flag_rate": 0.0345
+    },
+    "bic_dbic30": {
+     "flagged": 16,
+     "flag_rate": 0.004
+    },
+    "pelt": {
+     "flagged": 0,
+     "flag_rate": 0.0,
+     "mean_breaks_per_series": 0.0
+    }
+   },
+   "dv_3": {
+    "n_series": 4000,
+    "bic_dbic10": {
+     "flagged": 1366,
+     "flag_rate": 0.3415,
+     "detected": 579,
+     "detection_rate": 0.1447,
+     "median_abs_date_error_d": 115.0
+    },
+    "bic_dbic30": {
+     "flagged": 580,
+     "flag_rate": 0.145,
+     "detected": 285,
+     "detection_rate": 0.0712,
+     "median_abs_date_error_d": 93.0
+    },
+    "pelt": {
+     "flagged": 0,
+     "flag_rate": 0.0,
+     "mean_breaks_per_series": 0.0,
+     "detected": 0,
+     "detection_rate": 0.0,
+     "median_abs_date_error_d": null
+    }
+   },
+   "dv_5": {
+    "n_series": 4000,
+    "bic_dbic10": {
+     "flagged": 2901,
+     "flag_rate": 0.7252,
+     "detected": 1755,
+     "detection_rate": 0.4387,
+     "median_abs_date_error_d": 68.0
+    },
+    "bic_dbic30": {
+     "flagged": 1895,
+     "flag_rate": 0.4738,
+     "detected": 1250,
+     "detection_rate": 0.3125,
+     "median_abs_date_error_d": 60.0
+    },
+    "pelt": {
+     "flagged": 0,
+     "flag_rate": 0.0,
+     "mean_breaks_per_series": 0.0,
+     "detected": 0,
+     "detection_rate": 0.0,
+     "median_abs_date_error_d": null
+    }
+   },
+   "dv_10": {
+    "n_series": 4000,
+    "bic_dbic10": {
+     "flagged": 3809,
+     "flag_rate": 0.9523,
+     "detected": 3075,
+     "detection_rate": 0.7688,
+     "median_abs_date_error_d": 36.0
+    },
+    "bic_dbic30": {
+     "flagged": 3436,
+     "flag_rate": 0.859,
+     "detected": 2807,
+     "detection_rate": 0.7017,
+     "median_abs_date_error_d": 35.0
+    },
+    "pelt": {
+     "flagged": 0,
+     "flag_rate": 0.0,
+     "mean_breaks_per_series": 0.0,
+     "detected": 0,
+     "detection_rate": 0.0,
+     "median_abs_date_error_d": null
+    }
+   }
+  },
+  "block_tv": {
+   "no_break": {
+    "n_series": 4000,
+    "bic_dbic10": {
+     "flagged": 735,
+     "flag_rate": 0.1837
+    },
+    "bic_dbic30": {
+     "flagged": 326,
+     "flag_rate": 0.0815
+    },
+    "pelt": {
+     "flagged": 0,
+     "flag_rate": 0.0,
+     "mean_breaks_per_series": 0.0
+    }
+   },
+   "dv_3": {
+    "n_series": 4000,
+    "bic_dbic10": {
+     "flagged": 1728,
+     "flag_rate": 0.432,
+     "detected": 615,
+     "detection_rate": 0.1537,
+     "median_abs_date_error_d": 155.0
+    },
+    "bic_dbic30": {
+     "flagged": 964,
+     "flag_rate": 0.241,
+     "detected": 389,
+     "detection_rate": 0.0973,
+     "median_abs_date_error_d": 134.5
+    },
+    "pelt": {
+     "flagged": 0,
+     "flag_rate": 0.0,
+     "mean_breaks_per_series": 0.0,
+     "detected": 0,
+     "detection_rate": 0.0,
+     "median_abs_date_error_d": null
+    }
+   },
+   "dv_5": {
+    "n_series": 4000,
+    "bic_dbic10": {
+     "flagged": 2847,
+     "flag_rate": 0.7117,
+     "detected": 1430,
+     "detection_rate": 0.3575,
+     "median_abs_date_error_d": 90.0
+    },
+    "bic_dbic30": {
+     "flagged": 2024,
+     "flag_rate": 0.506,
+     "detected": 1114,
+     "detection_rate": 0.2785,
+     "median_abs_date_error_d": 79.0
+    },
+    "pelt": {
+     "flagged": 0,
+     "flag_rate": 0.0,
+     "mean_breaks_per_series": 0.0,
+     "detected": 0,
+     "detection_rate": 0.0,
+     "median_abs_date_error_d": null
+    }
+   },
+   "dv_10": {
+    "n_series": 4000,
+    "bic_dbic10": {
+     "flagged": 3754,
+     "flag_rate": 0.9385,
+     "detected": 2697,
+     "detection_rate": 0.6743,
+     "median_abs_date_error_d": 47.0
+    },
+    "bic_dbic30": {
+     "flagged": 3387,
+     "flag_rate": 0.8468,
+     "detected": 2487,
+     "detection_rate": 0.6218,
+     "median_abs_date_error_d": 44.0
+    },
+    "pelt": {
+     "flagged": 0,
+     "flag_rate": 0.0,
+     "mean_breaks_per_series": 0.0,
+     "detected": 0,
+     "detection_rate": 0.0,
+     "median_abs_date_error_d": null
+    }
+   }
+  }
+ },
+ "code_commit": "225eb8c",
+ "seconds": 727
+}
