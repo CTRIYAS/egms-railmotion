@@ -28,24 +28,26 @@ Reading, within these limits:
 | `iid` | 29.9–31.6 % | 2 flags (not interpreted) |
 | `ar1` | 28.9–30.9 % | 1,565 / 21.9–27.9 % |
 | `block` | 28.7–31.4 % | 4,378 / 24.8–29.1 % |
-| `ar1_tv` | 28.8–30.7 % | 1,943 / 26.7–33.5 % |
+| `ar1_tv` | 28.8–30.7 % | 1,943 / 26.7–33.5 % ¹ |
 | `block_tv_dm` (post-hoc) | 31.2–33.4 % | 1,250 / 34.8–42.2 % |
 
+¹ 3a and 3b draw their nulls in separate runs with the same seed but different random-number sequences (3a generates two null types, 3b five), so `ar1_tv` flags 1,918 in 3a and 1,943 in 3b. `block_tv_dm` (post-hoc) uses one null type in both and matches (1,250).
+
 - Under the pre-registered rule: break-free nulls put **more** best breaks into the two edge months (29–33 %) than the real data (20–22 %). The edge concentration is reproduced by the break search on no-break data, which is consistent with a boundary effect of the search. It does not establish that every edge-month candidate is spurious.
-- Real flagged series are **less** edge-concentrated (10–12 %) than null flags (22–42 %). Excluding edge-month candidates would remove about a quarter to two-fifths of null flags but only about a ninth of real flags. That remains a separate, documented candidate-rule decision; nothing is excluded here.
+- Real flagged series are **less** edge-concentrated (10–12 %) than null flags (22–42 %). Excluding edge-month candidates would remove a fifth to two-fifths of null flags but only about a ninth of real flags. That remains a separate, documented candidate-rule decision; nothing is excluded here.
 
 ## 3c. Break-year counts (flags ÷ all eligible series of the track; 2021 and 2025 are partial years)
 
 | Source | 2021 | 2022 | 2023 | 2024 | 2025 |
 |---|---|---|---|---|---|
-| Real (4 tracks) | 4.2–5.0 % | 4.8–5.3 % | 4.9–6.0 % | **7.3–8.8 %** | 3.5–3.7 % |
+| Real (4 tracks) | 4.2–5.0 % | 4.8–5.3 % | 4.9–6.0 % | **7.8–8.8 %** | 3.5–3.7 % |
 | `ar1` | 0.24–0.36 % | 0.18–0.22 % | 0.10–0.16 % | 0.21–0.26 % | 0.17–0.32 % |
 | `block` | 0.86–1.08 % | 0.54–0.56 % | 0.30–0.40 % | 0.49–0.58 % | 0.53–0.84 % |
 | `ar1_tv` | 0.25–0.38 % | 0.15–0.16 % | 0.09–0.17 % | 0.24–0.35 % | 0.45–0.50 % |
 | `block_tv_dm` (post-hoc) | 0.27–0.29 % | 0.05–0.09 % | 0.04–0.09 % | 0.11–0.16 % | 0.30–0.39 % |
 
-- The break-free nulls are U-shaped (highest in the partial edge years, lowest in 2023) and stay ≤ 1.1 % in every year.
-- The real data are highest in 2024 in all four tracks (both orbits); the nulls do not reproduce this. Descriptive only: no cause is attributed. (The non-break-free `block_tv` also peaks in 2024 at 7.3–7.9 %; given its design problem this is noted, not interpreted.)
+- The break-free nulls are roughly U-shaped (highest in the partial edge years, lowest in 2022–2023) and stay ≤ 1.1 % in every year.
+- The real data are highest in 2024 in all four tracks (both orbits); the nulls do not reproduce this. Descriptive only: no cause is attributed. (The non-break-free `block_tv` also peaks in 2024 at 7.6–7.9 %; given its design problem this is noted, not interpreted.)
 
 ## 3d. Station vs open line — contiguous spatial blocks
 Difference in pooled candidate share (station − open line) = −7.9 pp.
