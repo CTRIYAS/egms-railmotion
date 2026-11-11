@@ -94,3 +94,20 @@ def test_station_blocks_contain_estimate_and_match_point_estimate():
     # one contiguous station cluster: block intervals are wider than independent ones
     w_ind = np.diff(ind["difference_station_minus_open"]["ci95"])[0]
     assert np.diff(r["block_10_segments"]["ci95"])[0] > w_ind
+
+
+def test_block_tv_dm_removes_window_means_but_keeps_variance():
+    from railmotion.calibrate import no_break_fit
+    rng = np.random.default_rng(0)
+    d = pd.date_range("2020-12-01", "2025-11-30", freq="12D")
+    t = (d - d[0]).days.values / 365.25
+    step = np.where(t > 2, 6.0, 0.0)                        # year-scale level change
+    ts = pd.DataFrame(-2 * t + step + rng.normal(0, 1, (30, len(t))), columns=d,
+                      index=[f"p{i}" for i in range(30)])
+    fitted, _ = no_break_fit(ts)
+    w = year_windows(d)
+    keep = make_null(ts, "block_tv", np.random.default_rng(1)) - fitted
+    dm = make_null(ts, "block_tv_dm", np.random.default_rng(1)) - fitted
+    m_keep = np.array([keep.loc[:, w == k].values.mean() for k in np.unique(w)])
+    m_dm = np.array([dm.loc[:, w == k].values.mean() for k in np.unique(w)])
+    assert np.abs(m_keep).max() > 1.0 and np.abs(m_dm).max() < 1e-9

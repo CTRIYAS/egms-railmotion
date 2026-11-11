@@ -22,6 +22,10 @@ from .detect import YEAR, _design, chronological, detect_points_fast
 NULL_TYPES = ("iid", "ar1", "block")
 TV_NULL_TYPES = ("ar1_tv", "block_tv")       # time-varying noise (Phase 2 step 3)
 ALL_NULL_TYPES = NULL_TYPES + TV_NULL_TYPES
+# Post-hoc (added after the step-3 run, not pre-registered): block_tv keeps each window's
+# mean residual, i.e. year-scale departures from the no-break model, so it is not
+# break-free by construction. block_tv_dm removes the window mean before resampling.
+POSTHOC_NULL_TYPES = ("block_tv_dm",)
 
 
 def year_windows(dates, min_epochs=20) -> np.ndarray:
@@ -70,7 +74,7 @@ def lag1_autocorr(res: pd.DataFrame) -> pd.Series:
 def make_null(ts: pd.DataFrame, kind: str, rng: np.random.Generator, block: int = 10):
     """Null (no-break) version of each real series: fitted signal + new noise of `kind`.
     Vectorised over series that share the same observed epochs (one group per track)."""
-    if kind not in ALL_NULL_TYPES:
+    if kind not in ALL_NULL_TYPES + POSTHOC_NULL_TYPES:
         raise ValueError(kind)
     cols_in = ts.columns
     ts = chronological(ts)               # noise is generated in date order
@@ -112,16 +116,19 @@ def make_null(ts: pd.DataFrame, kind: str, rng: np.random.Generator, block: int 
             scale = np.sqrt(1 - phi[:, 0] ** 2)
             for k in range(1, n):
                 e[:, k] = phi[:, 0] * e[:, k - 1] + z[:, k] * sd_k[:, k] * scale
-        elif kind == "block_tv":  # circular block bootstrap within each acquisition-year window
+        elif kind in ("block_tv", "block_tv_dm"):  # block bootstrap within each acquisition-year window
             win = year_windows(ts.columns[cols])
             e = np.empty((m, n))
             for w in np.unique(win):
                 pos = np.where(win == w)[0]
                 nw = len(pos)
+                src = rc[:, pos]
+                if kind == "block_tv_dm":
+                    src = src - src.mean(1, keepdims=True)   # drop the window's mean residual
                 nb = int(np.ceil(nw / block))
                 starts = rng.integers(0, nw, (m, nb))
                 idx = ((starts[:, :, None] + np.arange(block)[None, None, :]).reshape(m, -1)[:, :nw]) % nw
-                e[:, pos] = np.take_along_axis(rc[:, pos], idx, axis=1)
+                e[:, pos] = np.take_along_axis(src, idx, axis=1)
         else:  # circular block bootstrap, independent per series
             nb = int(np.ceil(n / block))
             starts = rng.integers(0, n, (m, nb))
