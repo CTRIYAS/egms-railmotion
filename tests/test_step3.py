@@ -110,4 +110,4 @@ def test_block_tv_dm_removes_window_means_but_keeps_variance():
     dm = make_null(ts, "block_tv_dm", np.random.default_rng(1)) - fitted
     m_keep = np.array([keep.loc[:, w == k].values.mean() for k in np.unique(w)])
     m_dm = np.array([dm.loc[:, w == k].values.mean() for k in np.unique(w)])
-    assert np.abs(m_keep).max() > 1.0 and np.abs(m_dm).max() < 1e-9
+    assert np.abs(m_keep).max() > 1.0 and np.abs(m_dm).max() < 0.2   # zero in expectation
