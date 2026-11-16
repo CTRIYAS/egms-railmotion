@@ -39,6 +39,11 @@ Real data: open `notebooks/01_feasibility.ipynb` in Google Colab. OSM geometry c
   descending see different LOS projections and scatterers.
 - Independent personal project; no affiliation with BBD-V, TRE ALTAMIRA, GAF or any rail operator.
 
+## Authorship
+Developed by Muhammed Riyas C.T. with AI coding assistance (Claude, Anthropic); commits
+authored by the assistant are marked as such in the history. Study design, decisions and
+interpretation are the author's.
+
 ## Data licence
 Contains modified Copernicus EGMS data (Copernicus Land Monitoring Service, free and open data policy).
 Railway geometry © OpenStreetMap contributors (ODbL).
