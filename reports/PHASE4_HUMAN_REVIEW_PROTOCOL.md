@@ -2,6 +2,8 @@
 
 Date 11 Nov 2026. **Committed before any human reviewer has seen the evaluation cases, and after an exploratory AI review of the same cases.** This is a protocol fixed before human review. It is **not** a preregistration made before all exploration of these cases. See [Disclosure](#disclosure).
 
+**Amended 16 Nov 2026 by [Amendment 1](#amendment-1-16-nov-2026), before any packet was distributed and before any human label was collected. Where they differ, Amendment 1 supersedes §3 (packet sent), §5 (form fields) and §6 (validation, sensitivities).**
+
 ## 1. Question and scope
 Does Rank B (detector + neighbour, cross-geometry and candidate-share evidence) put segments with a visually convincing sustained rate change higher than Rank A (strongest point only)?
 
@@ -69,3 +71,49 @@ Primary reviewer = the first independent human reviewer. A second reviewer, if o
 
 ## 8. After review
 Report results in `reports/PHASE4_RESULTS.md` with the label-file hash, reviewer information, all §6 outputs and the disclosures above. Any deviation from this protocol is listed and labelled.
+
+## Amendment 1 (16 Nov 2026)
+Recorded before any reviewer packet was distributed and before any human label was collected. Reviewer invitations were sent on 16 Nov 2026; no packet version has been sent to anyone as of this amendment. Packet v2 is superseded and is not to be sent.
+
+### A1. Reviewer packet v3 (the one to send)
+| File | SHA-256 |
+|---|---|
+| **`human_review_packet_v3.zip`** | `acbdec2d59c3be3b63d2468abd65284c4239230519c54834818dd0bd872aec85` |
+| 100 evaluation plots `plots/R001.jpg`–`R100.jpg` (manifest: SHA-256 of the sorted lines `<sha256>  <path>`) | `c5e7e59075dd871e301f997d689b5319115f248dc40b9546b9af5911127598a2` (identical in v2 and v3) |
+| `SCORING_INSTRUCTIONS.md` | `d8dac73134a437ffbf75ce7e45a7700e6ba27e7b929bee8cb27ce0db81d332f2` |
+| `README.txt` | `47b2818aa3704de1b012c99fa45c522d21af12af53ce1851a624d777b9e1300c` |
+| `index.html` | `0d41268f3a958a35cb0928f594afa2e6d631b3b53d6c4351c02f98b1e51fe38c` |
+| `review_form.csv` | `b56b643d1c823b57fb86b0a471683f1a417605520f9cbc24438feca3876930d2` |
+| `practice/P1.jpg` | `dfe4d196dd997e22dd5fb3e6d6100fb57483999bd5ae1df17f9b02d29bd1a131` |
+| `practice/P2.jpg` | `e20b8bbe0a977470efb7225befcaf7efb14999aac8cf917a0103d182515a4f35` |
+| `practice/P3.jpg` | `ec97f755e6ccb8c7f926eecf0273238604ceef5af5f615b5c59fee79b754e738` |
+| Unchanged from v2: `practice.html`, `reviewer_info.csv`, `practice/P4.jpg`, `practice/P5.jpg` | `fc71fdcd…`, `d14616ee…`, `15d909a4…`, `77e95ff2…` |
+| Case-to-segment key `key.csv` (organiser only, unchanged) | `6b3fd1aa123aa9d07198e97ba810f8227c8187171f4f4bfaf7528b947d267ea3` |
+
+Verified when v3 was built: all 100 evaluation plots are byte-identical to v2; the case set, the opaque case IDs, the `index.html` display order and the `review_form.csv` row order are unchanged. No real-data plot was regenerated. v3 contains no scores, ranks, segment IDs, case key, detector dates, fit lines or AI labels.
+
+### A2. What changed in the packet
+1. **New form field** `individual_trace_yes_no_unsure` in `review_form.csv`: *"Convincing sustained rate change in an individual trace: YES / NO / UNSURE"*. It is assessed independently of neighbouring-point support and is not exclusive of the segment-level label.
+2. **Practice wording.** The printed explanation on P1 no longer says "in more than one track". P2 and P3 now read "Expected: NO" instead of "NO/UNSURE". Only the printed text block of these three images was edited (the images were re-encoded; the plotted synthetic data were not regenerated).
+3. **Instruction clarifications.** An empty panel ("0 points") means no measurements for that track, not no movement. With one point, the black line is that single trace and not a median. The effort estimate is now "about 2–3 hours in total", stated as an estimate pending pilot timing (the 16 Nov invitations said 1–2 hours; this is corrected when the packet is sent). The instructions also note that the practice examples are deliberately clean and that noise or missing observations in real cases can justify "unsure".
+4. `README.txt` and the header line of `index.html` now mention both judgements.
+
+The segment-level rubric of §5 (yes / no / unsure and the list of patterns that are not sustained rate changes) is unchanged.
+
+### A3. Analysis definitions (fixed now)
+- **Primary (unchanged, §6.2):** a case is positive if the **segment-level** label is yes. precision@k = (segment-level yes) / k for R ∈ {A, B}, k ∈ {10, 25}, with unsure kept in the denominator. The interpretation rule of §6.5 applies to this definition only.
+- **Alternative positive definition (sensitivity S-IT, new):** a case is positive if the segment-level label is yes **OR** the individual-trace label is yes. precision@k = positives / k, with the denominator fixed at k. Unsure, no or missing in both fields is not positive. B − A and its block-bootstrap interval are computed exactly as in §6.4 and reported as descriptive. S-IT cannot by itself support the statement "Rank B improves prioritisation".
+- **Also reported:** the 3 × 3 cross-table of segment-level by individual-trace labels (all 100 cases and each top-k list); ambiguity bounds for S-IT [positives/k, (positives + cases unsure in either field and yes in neither)/k], which are not confidence intervals.
+- **Validation (replaces §6.1 wording):** 100 rows, case IDs match, and each of the two label fields contains only yes / no / unsure or blank-with-reason. The completed form is hashed and the hash committed before the key is joined. If the individual-trace field is missing for any of the k top-ranked cases, S-IT at that k is reported as *not computed* with the number missing; the primary metric is unaffected.
+
+### A4. Why, and what this does not fix
+The primary positive definition requires support from multiple nearby measurements. Rank B rewards neighbour agreement. The reference label therefore shares a criterion with Rank B, which can favour B by construction. S-IT tests how sensitive the comparison is to that neighbour-agreement requirement. It **does not eliminate dependence** between the reference labels and the ranking features: the reviewer still sees neighbouring traces while judging an individual trace, the two highlighted traces per track are selected by the detector (as disclosed in the instructions), and the case set is enriched from both rankings. Both definitions are reported side by side with this limitation stated.
+
+### A5. Pilot timing
+The time the first reviewer reports in `reviewer_info.csv` (`approx_total_time_minutes`) is reported with the results. The §5 pilot and rubric-freeze rule is unchanged: questions are answered after the practice plots and before the first evaluation case is scored; any further wording change is a new dated note.
+
+### A6. Additional disclosure
+- On 16 Nov 2026 the organiser obtained an informal external commentary on the five practice plots and on evaluation cases R001–R020 as displayed (without the scoring instructions, key, ranks or scores). It prompted the form field in A2.1, the wording corrections in A2.2 and the clarifications in A2.3. It is exploratory, like the AI review in §7.
+- That commentary is not a label source. It is not included in any reviewer material, is not combined with or used to adjudicate human labels, and did not change the case set, the plots of real cases, the detector, the evidence or the rankings.
+- A plot redesign (trace-to-map identifiers, analysis boundary on the map) and additional practice cases were considered and deliberately not made in this revision.
+
