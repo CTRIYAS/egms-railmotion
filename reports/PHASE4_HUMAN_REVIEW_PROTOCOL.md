@@ -117,3 +117,27 @@ The time the first reviewer reports in `reviewer_info.csv` (`approx_total_time_m
 - That commentary is not a label source. It is not included in any reviewer material, is not combined with or used to adjudicate human labels, and did not change the case set, the plots of real cases, the detector, the evidence or the rankings.
 - A plot redesign (trace-to-map identifiers, analysis boundary on the map) and additional practice cases were considered and deliberately not made in this revision.
 
+
+## Amendment 2 (17 Nov 2026)
+Recorded before any packet was distributed and before any human label was collected. It supersedes packet v3 of Amendment 1 with **packet v3.1**. Packet v3 and v2 are not to be sent. Only `SCORING_INSTRUCTIONS.md` changed.
+
+### B1. Reviewer packet v3.1 (the one to send)
+| File | SHA-256 |
+|---|---|
+| **`human_review_packet_v3_1.zip`** | `6995dcf39baae7e7fd7c3d283d3b7b92e089472012713de3e516ba1e46b53207` |
+| `SCORING_INSTRUCTIONS.md` | `d6aa17df40bc63ccaf38bb7e2c3893b686541243da4f9dca7f2509e7642cc41e` (v3: `d8dac731…`) |
+| All other files, the 100 evaluation plots and the five practice images | byte-identical to v3 (hashes in A1); verified by a file-by-file comparison of the unpacked archives |
+
+The case set, case IDs, display order, form columns and key `6b3fd1aa…` are unchanged.
+
+### B2. Wording changes (instructions only)
+1. **Segment-level "unsure".** "Traces that conflict" is replaced by: conflicting evidence within the candidate group of nearby measurements that prevents a convincing interpretation. Disagreement between viewing geometries alone does not require "unsure". This removes an apparent contradiction with the paragraph that allows cross-geometry disagreement.
+2. **Limit of proximity judgements.** The map shows overall measurement coverage but does not link individual time-series traces to map points. The reviewer judges apparent agreement among measurements within the displayed segment neighbourhood; exact proximity between particular traces cannot be verified from the packet.
+3. **Individual-trace "no".** Now requires adequate evidence: the displayed traces are sufficiently readable and temporally supported, and none shows a convincing sustained rate change. Otherwise "unsure".
+
+### B3. Analysis and reporting (additions)
+- The primary and S-IT definitions of A3 are unchanged, including the fixed denominator k, the block bootstrap, the ambiguity bounds, and the "primary reviewer = first independent reviewer; any second reviewer reported separately" rule of §6. If a second reviewer is added, the segment-level and individual-trace fields are compared separately (counts and Cohen's κ for each) and S-IT is reported per reviewer; labels are not merged for the primary result.
+- Labels are described in the report as **visual segment-level support** from a reviewer who could not verify exact proximity of individual traces. They are not described as independent confirmation of neighbour agreement, and not as physical ground truth.
+- The reviewer instructions do not describe the ranking comparison.
+- Limitation, kept explicit: the individual-trace judgement tests sensitivity to the neighbour-based rubric. It does not make visual review a physical ground truth, and it does not remove dependence between the labels and the ranking features (A4).
+- Pilot timing and the rubric-freeze rule (A5) are unchanged. No further wording changes before scoring starts.
