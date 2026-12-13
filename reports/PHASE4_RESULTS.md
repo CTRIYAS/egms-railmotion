@@ -91,3 +91,9 @@ python scripts/run_phase4_analysis.py review_form.csv key.csv results/phase4_res
 pytest -q
 ```
 The raw form and key are kept outside the repository; the script refuses inputs whose SHA-256 differs from the committed values. Test record is in the section below.
+
+### Test record
+- Commit `404c2223bdde821bccd2ed86a5e17d58b6e2a184`, fresh clone, Python 3.13.18 (numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, lightgbm 4.7.0, scikit-learn 1.10.0, pytest 9.2.0), 13 Dec 2026.
+- `pip install -e .[dev,ml]` then `pytest -q`: **76 passed**, 0 failed, 0 skipped (16 deprecation warnings).
+- `python scripts/run_phase4_analysis.py review_form.csv key.csv out.json` reproduces `results/phase4_results.json` byte for byte (`cmp`).
+- No CI (GitHub Actions) is configured for this repository; this record is the test evidence for v1.0.
