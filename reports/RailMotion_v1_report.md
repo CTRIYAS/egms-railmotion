@@ -4,7 +4,7 @@ author: "Muhammed Riyas C.T."
 date: "13 December 2026"
 ---
 
-**Short technical report, v1.0 preliminary research prototype.** Its value is a reproducible workflow, a transparent pre-registered evaluation and an honest negative result; it has not demonstrated effective segment prioritisation. Not a safety assessment. Values are line-of-sight (LOS) displacement rates. Code, protocol and results: github.com/CTRIYAS/egms-railmotion (v1.0).
+**Short technical report, v1.0 preliminary research prototype.** Its value is a reproducible workflow, a transparent pre-registered evaluation and an honest negative result; it has not demonstrated effective segment prioritisation. Not a safety assessment. Values are line-of-sight (LOS) displacement rates. The code repository (github.com/CTRIYAS/egms-railmotion, v1.0) stays private until a second blind review is complete.
 
 ## 1. Question
 Public European Ground Motion Service (EGMS) data give millions of InSAR time series, too many to inspect by eye. A screening tool can rank short track sections for human review. RailMotion asks one bounded question: **do neighbouring-point and cross-geometry evidence (Rank B) rank 250 m rail segments for review better than point-level change detection alone (Rank A)?**
