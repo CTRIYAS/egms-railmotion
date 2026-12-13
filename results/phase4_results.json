@@ -1,0 +1,586 @@
+{
+ "n_cases": 100,
+ "case_set_check": {
+  "topA25": 25,
+  "topB25": 25,
+  "union": 36,
+  "shared": 14,
+  "low_comparison": 20,
+  "topA10": 10,
+  "topB10": 10
+ },
+ "metrics": {
+  "A@10": {
+   "primary_precision": 0.0,
+   "primary_yes": 0,
+   "segment_counts": {
+    "NO": 10
+   },
+   "primary_ambiguity_bounds": [
+    0.0,
+    0.0
+   ],
+   "sens_unsure_as_yes": 0.0,
+   "sens_unsure_excluded": 0.0,
+   "individual_trace_counts": {
+    "NO": 10
+   },
+   "SIT_precision": 0.0,
+   "SIT_positives": 0,
+   "SIT_ambiguity_bounds": [
+    0.0,
+    0.0
+   ],
+   "SIT_positive_cases": []
+  },
+  "B@10": {
+   "primary_precision": 0.0,
+   "primary_yes": 0,
+   "segment_counts": {
+    "NO": 10
+   },
+   "primary_ambiguity_bounds": [
+    0.0,
+    0.0
+   ],
+   "sens_unsure_as_yes": 0.0,
+   "sens_unsure_excluded": 0.0,
+   "individual_trace_counts": {
+    "YES": 1,
+    "NO": 9
+   },
+   "SIT_precision": 0.1,
+   "SIT_positives": 1,
+   "SIT_ambiguity_bounds": [
+    0.1,
+    0.1
+   ],
+   "SIT_positive_cases": [
+    "R003"
+   ]
+  },
+  "B-A@10": {
+   "primary": 0.0,
+   "SIT": 0.1
+  },
+  "discordant@10": {
+   "only_A": [
+    [
+     "R084",
+     282,
+     "NO",
+     "NO"
+    ],
+    [
+     "R045",
+     26,
+     "NO",
+     "NO"
+    ],
+    [
+     "R050",
+     176,
+     "NO",
+     "NO"
+    ],
+    [
+     "R089",
+     22,
+     "NO",
+     "NO"
+    ],
+    [
+     "R027",
+     264,
+     "NO",
+     "NO"
+    ],
+    [
+     "R055",
+     254,
+     "NO",
+     "NO"
+    ],
+    [
+     "R062",
+     131,
+     "NO",
+     "NO"
+    ]
+   ],
+   "only_B": [
+    [
+     "R078",
+     148,
+     "NO",
+     "NO"
+    ],
+    [
+     "R012",
+     15,
+     "NO",
+     "NO"
+    ],
+    [
+     "R097",
+     271,
+     "NO",
+     "NO"
+    ],
+    [
+     "R081",
+     281,
+     "NO",
+     "NO"
+    ],
+    [
+     "R003",
+     213,
+     "NO",
+     "YES"
+    ],
+    [
+     "R085",
+     105,
+     "NO",
+     "NO"
+    ],
+    [
+     "R033",
+     274,
+     "NO",
+     "NO"
+    ]
+   ]
+  },
+  "A@25": {
+   "primary_precision": 0.0,
+   "primary_yes": 0,
+   "segment_counts": {
+    "NO": 25
+   },
+   "primary_ambiguity_bounds": [
+    0.0,
+    0.0
+   ],
+   "sens_unsure_as_yes": 0.0,
+   "sens_unsure_excluded": 0.0,
+   "individual_trace_counts": {
+    "NO": 25
+   },
+   "SIT_precision": 0.0,
+   "SIT_positives": 0,
+   "SIT_ambiguity_bounds": [
+    0.0,
+    0.0
+   ],
+   "SIT_positive_cases": []
+  },
+  "B@25": {
+   "primary_precision": 0.0,
+   "primary_yes": 0,
+   "segment_counts": {
+    "NO": 25
+   },
+   "primary_ambiguity_bounds": [
+    0.0,
+    0.0
+   ],
+   "sens_unsure_as_yes": 0.0,
+   "sens_unsure_excluded": 0.0,
+   "individual_trace_counts": {
+    "NO": 24,
+    "YES": 1
+   },
+   "SIT_precision": 0.04,
+   "SIT_positives": 1,
+   "SIT_ambiguity_bounds": [
+    0.04,
+    0.04
+   ],
+   "SIT_positive_cases": [
+    "R003"
+   ]
+  },
+  "B-A@25": {
+   "primary": 0.0,
+   "SIT": 0.04
+  },
+  "discordant@25": {
+   "only_A": [
+    [
+     "R089",
+     22,
+     "NO",
+     "NO"
+    ],
+    [
+     "R027",
+     264,
+     "NO",
+     "NO"
+    ],
+    [
+     "R062",
+     131,
+     "NO",
+     "NO"
+    ],
+    [
+     "R016",
+     132,
+     "NO",
+     "NO"
+    ],
+    [
+     "R017",
+     90,
+     "NO",
+     "NO"
+    ],
+    [
+     "R040",
+     69,
+     "NO",
+     "NO"
+    ],
+    [
+     "R092",
+     56,
+     "NO",
+     "NO"
+    ],
+    [
+     "R008",
+     169,
+     "NO",
+     "NO"
+    ],
+    [
+     "R004",
+     27,
+     "NO",
+     "NO"
+    ],
+    [
+     "R049",
+     173,
+     "NO",
+     "NO"
+    ],
+    [
+     "R100",
+     14,
+     "NO",
+     "NO"
+    ]
+   ],
+   "only_B": [
+    [
+     "R012",
+     15,
+     "NO",
+     "NO"
+    ],
+    [
+     "R003",
+     213,
+     "NO",
+     "YES"
+    ],
+    [
+     "R085",
+     105,
+     "NO",
+     "NO"
+    ],
+    [
+     "R074",
+     257,
+     "NO",
+     "NO"
+    ],
+    [
+     "R063",
+     272,
+     "NO",
+     "NO"
+    ],
+    [
+     "R067",
+     185,
+     "NO",
+     "NO"
+    ],
+    [
+     "R095",
+     156,
+     "NO",
+     "NO"
+    ],
+    [
+     "R029",
+     198,
+     "NO",
+     "NO"
+    ],
+    [
+     "R001",
+     165,
+     "NO",
+     "NO"
+    ],
+    [
+     "R014",
+     205,
+     "NO",
+     "NO"
+    ],
+    [
+     "R036",
+     249,
+     "NO",
+     "NO"
+    ]
+   ]
+  }
+ },
+ "bootstrap": {
+  "unit": "corridor block seg_id//8 (~2 km)",
+  "n_blocks": 34,
+  "resamples": 2000,
+  "seed": 20261111,
+  "rng": "numpy.random.default_rng",
+  "note": "resamples where a top-k list is empty are dropped and counted",
+  "primary@10": {
+   "point": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "used": 2000,
+   "dropped": 0
+  },
+  "SIT@10": {
+   "point": 0.1,
+   "ci95": [
+    0.0,
+    0.375
+   ],
+   "used": 2000,
+   "dropped": 0
+  },
+  "primary@25": {
+   "point": 0.0,
+   "ci95": [
+    0.0,
+    0.0
+   ],
+   "used": 2000,
+   "dropped": 0
+  },
+  "SIT@25": {
+   "point": 0.04,
+   "ci95": [
+    0.0,
+    0.15
+   ],
+   "used": 2000,
+   "dropped": 0
+  }
+ },
+ "cross_table": {
+  "all_100": {
+   "seg=YES|it=YES": 0,
+   "seg=YES|it=NO": 0,
+   "seg=YES|it=UNSURE": 0,
+   "seg=NO|it=YES": 10,
+   "seg=NO|it=NO": 88,
+   "seg=NO|it=UNSURE": 2,
+   "seg=UNSURE|it=YES": 0,
+   "seg=UNSURE|it=NO": 0,
+   "seg=UNSURE|it=UNSURE": 0
+  },
+  "A@10": {
+   "seg=YES|it=YES": 0,
+   "seg=YES|it=NO": 0,
+   "seg=YES|it=UNSURE": 0,
+   "seg=NO|it=YES": 0,
+   "seg=NO|it=NO": 10,
+   "seg=NO|it=UNSURE": 0,
+   "seg=UNSURE|it=YES": 0,
+   "seg=UNSURE|it=NO": 0,
+   "seg=UNSURE|it=UNSURE": 0
+  },
+  "B@10": {
+   "seg=YES|it=YES": 0,
+   "seg=YES|it=NO": 0,
+   "seg=YES|it=UNSURE": 0,
+   "seg=NO|it=YES": 1,
+   "seg=NO|it=NO": 9,
+   "seg=NO|it=UNSURE": 0,
+   "seg=UNSURE|it=YES": 0,
+   "seg=UNSURE|it=NO": 0,
+   "seg=UNSURE|it=UNSURE": 0
+  },
+  "A@25": {
+   "seg=YES|it=YES": 0,
+   "seg=YES|it=NO": 0,
+   "seg=YES|it=UNSURE": 0,
+   "seg=NO|it=YES": 0,
+   "seg=NO|it=NO": 25,
+   "seg=NO|it=UNSURE": 0,
+   "seg=UNSURE|it=YES": 0,
+   "seg=UNSURE|it=NO": 0,
+   "seg=UNSURE|it=UNSURE": 0
+  },
+  "B@25": {
+   "seg=YES|it=YES": 0,
+   "seg=YES|it=NO": 0,
+   "seg=YES|it=UNSURE": 0,
+   "seg=NO|it=YES": 1,
+   "seg=NO|it=NO": 24,
+   "seg=NO|it=UNSURE": 0,
+   "seg=UNSURE|it=YES": 0,
+   "seg=UNSURE|it=NO": 0,
+   "seg=UNSURE|it=UNSURE": 0
+  },
+  "low_comparison_20": {
+   "seg=YES|it=YES": 0,
+   "seg=YES|it=NO": 0,
+   "seg=YES|it=UNSURE": 0,
+   "seg=NO|it=YES": 4,
+   "seg=NO|it=NO": 15,
+   "seg=NO|it=UNSURE": 1,
+   "seg=UNSURE|it=YES": 0,
+   "seg=UNSURE|it=NO": 0,
+   "seg=UNSURE|it=UNSURE": 0
+  }
+ },
+ "label_counts": {
+  "all_100": {
+   "segment": {
+    "NO": 100
+   },
+   "individual_trace": {
+    "NO": 88,
+    "YES": 10,
+    "UNSURE": 2
+   }
+  },
+  "low_comparison_20": {
+   "segment": {
+    "NO": 20
+   },
+   "individual_trace": {
+    "YES": 4,
+    "NO": 15,
+    "UNSURE": 1
+   }
+  }
+ },
+ "individual_trace_yes_or_unsure_cases": [
+  {
+   "case_id": "R003",
+   "seg_id": 213,
+   "rank_A": 44.0,
+   "rank_B": 8.0,
+   "low": false,
+   "it": "YES"
+  },
+  {
+   "case_id": "R006",
+   "seg_id": 109,
+   "rank_A": 141.0,
+   "rank_B": 97.0,
+   "low": false,
+   "it": "YES"
+  },
+  {
+   "case_id": "R068",
+   "seg_id": 92,
+   "rank_A": 80.0,
+   "rank_B": 134.0,
+   "low": false,
+   "it": "YES"
+  },
+  {
+   "case_id": "R048",
+   "seg_id": 222,
+   "rank_A": 119.0,
+   "rank_B": 135.0,
+   "low": false,
+   "it": "YES"
+  },
+  {
+   "case_id": "R022",
+   "seg_id": 98,
+   "rank_A": 177.0,
+   "rank_B": 169.0,
+   "low": false,
+   "it": "YES"
+  },
+  {
+   "case_id": "R023",
+   "seg_id": 215,
+   "rank_A": 196.0,
+   "rank_B": 180.0,
+   "low": false,
+   "it": "YES"
+  },
+  {
+   "case_id": "R007",
+   "seg_id": 113,
+   "rank_A": 214.0,
+   "rank_B": 215.0,
+   "low": false,
+   "it": "UNSURE"
+  },
+  {
+   "case_id": "R005",
+   "seg_id": 40,
+   "rank_A": 259.0,
+   "rank_B": 265.0,
+   "low": true,
+   "it": "YES"
+  },
+  {
+   "case_id": "R019",
+   "seg_id": 46,
+   "rank_A": 272.0,
+   "rank_B": 267.0,
+   "low": true,
+   "it": "YES"
+  },
+  {
+   "case_id": "R069",
+   "seg_id": 79,
+   "rank_A": 268.0,
+   "rank_B": 268.0,
+   "low": true,
+   "it": "YES"
+  },
+  {
+   "case_id": "R065",
+   "seg_id": 49,
+   "rank_A": 280.0,
+   "rank_B": 279.0,
+   "low": true,
+   "it": "YES"
+  },
+  {
+   "case_id": "R018",
+   "seg_id": 81,
+   "rank_A": 279.0,
+   "rank_B": 280.0,
+   "low": true,
+   "it": "UNSURE"
+  }
+ ],
+ "interpretation_rule_6_5": "no demonstrated improvement (inconclusive)",
+ "inputs": {
+  "review_form_sha256": "09f3b226ffab3803083f82aa4515309f50ff4d49b40f4cb30ca2e3e4fd2f3762",
+  "key_sha256": "6b3fd1aa123aa9d07198e97ba810f8227c8187171f4f4bfaf7528b947d267ea3",
+  "reviewer": "reviewer 1 (primary)"
+ }
+}
