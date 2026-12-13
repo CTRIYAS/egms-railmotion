@@ -141,3 +141,12 @@ The case set, case IDs, display order, form columns and key `6b3fd1aa…` are un
 - The reviewer instructions do not describe the ranking comparison.
 - Limitation, kept explicit: the individual-trace judgement tests sensitivity to the neighbour-based rubric. It does not make visual review a physical ground truth, and it does not remove dependence between the labels and the ranking features (A4).
 - Pilot timing and the rubric-freeze rule (A5) are unchanged. No further wording changes before scoring starts.
+
+
+## Note (13 Dec 2026): later reviewers after publication of reviewer 1's results
+Recorded after reviewer 1's results were released (v1.0, 13 Dec 2026) and before any further reviewer has received the packet or scored a case.
+- v1.0 results (aggregate metrics, and per-case labels in this repository once it is public) are public from 13 Dec 2026. A later reviewer can therefore not be assumed blind to them.
+- Any later reviewer is asked, in the invitation and again in `reviewer_info.csv` (field `seen_any_RailMotion_report_or_results_before_submitting`), whether they saw the published RailMotion results, Space, report or repository before labelling, and what they saw.
+- The answer is reported with that reviewer's labels. As in §5, exposure is disclosed and does not exclude a reviewer automatically.
+- Each later reviewer is reported separately from reviewer 1, with agreement per field (counts and Cohen's κ). If both reviewers give only NO in a field, agreement counts are reported and κ is stated as undefined. Labels are not merged for the primary result.
+- No other part of the protocol, the packet or the frozen method changes.
