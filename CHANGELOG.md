@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased (Space presentation only)
+- Space pages: external links open in a new tab (GitHub refuses to load inside the Hugging Face frame); result tables scroll horizontally on narrow screens; "Documentation revision v1.0.1 — 13 December 2026" shown under the title.
+- New `scripts/build_space_report.py` builds the Space's `report.html` from the report Markdown, so both Space pages are reproducible.
+
 ## v1.0.1 (13 Dec 2026), documentation patch
 No change to code behaviour, data, labels, rankings or results. The `v1.0` tag is unchanged.
 - Protocol note (13 Dec 2026): corrected chronology. Reviewer 2 had already received the packet before reviewer 1's results were published.
