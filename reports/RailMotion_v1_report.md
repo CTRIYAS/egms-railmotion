@@ -1,10 +1,10 @@
 ---
 title: "RailMotion v1.0 (preliminary research prototype): does neighbour and cross-geometry evidence improve review prioritisation of EGMS trend changes along a rail corridor?"
 author: "Muhammed Riyas C.T."
-date: "13 December 2026"
+date: "13 December 2026 (v1.0.1 documentation revision)"
 ---
 
-**Short technical report, v1.0 preliminary research prototype.** Its value is a reproducible workflow, a transparent pre-registered evaluation and an honest negative result; it has not demonstrated effective segment prioritisation. Not a safety assessment. Values are line-of-sight (LOS) displacement rates. v1.0 uses one reviewer; additional reviews will be reported separately. Code (MIT), protocol and results: github.com/CTRIYAS/egms-railmotion (v1.0); results page: huggingface.co/spaces/Riyasct/railmotion.
+**Short technical report, v1.0 preliminary research prototype.** Its value is a reproducible workflow, a transparent pre-registered evaluation and an honest negative result; it has not demonstrated effective segment prioritisation. Not a safety assessment. Values are line-of-sight (LOS) displacement rates. v1.0 uses one reviewer; additional reviews will be reported separately. Code (MIT), protocol and results: github.com/CTRIYAS/egms-railmotion (v1.0.1); results page: huggingface.co/spaces/Riyasct/railmotion.
 
 ## 1. Question
 Public European Ground Motion Service (EGMS) data give millions of InSAR time series, too many to inspect by eye. A screening tool can rank short track sections for human review. RailMotion asks one bounded question: **do neighbouring-point and cross-geometry evidence (Rank B) rank 250 m rail segments for review better than point-level change detection alone (Rank A)?**
@@ -16,7 +16,7 @@ Public European Ground Motion Service (EGMS) data give millions of InSAR time se
 ## 3. Method
 - **Detector.** Per point, a one-break piecewise-linear model with an annual term, selected by BIC. Candidate: dBIC ≥ 10, |Δv<sub>LOS</sub>| ≥ 3 mm/yr, break ≥ 6 months from either end of the series.
 - **Calibration.** 26.75 % of real series are flagged, against ≤ 3.2 % under the tested break-free AR(1) and block-noise nulls. The source of the excess is not identified. On synthetic breaks within ±90 days, the detector finds 14–15 % at 3 mm/yr, 44–52 % at 5 mm/yr and 77–85 % at 10 mm/yr. PELT, as configured, made no detections and was dropped as the baseline.
-- **Rankings** (frozen 11 Nov 2026, before any review case was chosen). Rank A: the strongest single point in the segment. Rank B: detector strength plus candidate share, neighbour agreement (50 m, ±60 days) and cross-geometry agreement (100 m, ±90 days), as equal-weight percentiles. The two rankings correlate strongly (Spearman 0.96) and share 14 of their top-25 segments.
+- **Rankings** (frozen 11 Nov 2026, before any review case was chosen). Rank A: the strongest single point in the segment. Rank B: score B = P(score A) × (0.5 + 0.5 E), where E = [P(candidate share) + P(neighbour agreement, 50 m, ±60 days) + P(cross-geometry agreement, 100 m, ±90 days)] / 3 and P is the percentile across segments. The three evidence terms have equal weights; detector strength enters multiplicatively. The two rankings correlate strongly (Spearman 0.96) and share 14 of their top-25 segments.
 - **Side benchmark.** A LightGBM detector trained on synthetic breaks injected into stable real series detected more breaks than the BIC rule at a matched overall false-alarm rate (≈ 2 %) in spatial cross-validation. This holds on synthetic data only, and LightGBM is not used in either ranking.
 
 ## 4. Evaluation design

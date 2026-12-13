@@ -86,7 +86,7 @@ None in the analysis. Choices not spelled out in the protocol: the RNG implement
 
 ## Reproduction and tests
 ```bash
-pip install -e .[dev]
+pip install -e ".[dev,ml]"
 python scripts/run_phase4_analysis.py review_form.csv key.csv results/phase4_results.json
 pytest -q
 ```

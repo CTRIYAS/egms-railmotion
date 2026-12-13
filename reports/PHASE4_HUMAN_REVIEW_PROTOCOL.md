@@ -144,7 +144,7 @@ The case set, case IDs, display order, form columns and key `6b3fd1aa…` are un
 
 
 ## Note (13 Dec 2026): later reviewers after publication of reviewer 1's results
-Recorded after reviewer 1's results were released (v1.0, 13 Dec 2026) and before any further reviewer has received the packet or scored a case.
+Recorded after reviewer 1's results were published. Reviewer 2 had already received the packet; their scoring status at publication was not confirmed.
 - v1.0 results (aggregate metrics, and per-case labels in this repository once it is public) are public from 13 Dec 2026. A later reviewer can therefore not be assumed blind to them.
 - Any later reviewer is asked, in the invitation and again in `reviewer_info.csv` (field `seen_any_RailMotion_report_or_results_before_submitting`), whether they saw the published RailMotion results, Space, report or repository before labelling, and what they saw.
 - The answer is reported with that reviewer's labels. As in §5, exposure is disclosed and does not exclude a reviewer automatically.
