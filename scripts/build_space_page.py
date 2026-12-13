@@ -4,6 +4,7 @@ Usage: python scripts/build_space_page.py results/phase4_results.json index.html
 """
 import json, sys
 res = json.load(open(sys.argv[1])); out = sys.argv[2]
+GH = 'https://github.com/CTRIYAS/egms-railmotion'
 m = res['metrics']; b = res['bootstrap']
 def row(k):
     A, B = m[f'A@{k}'], m[f'B@{k}']
@@ -17,13 +18,13 @@ table{{border-collapse:collapse;font-size:.9rem;margin:.6rem 0}}td,th{{border:1p
 .note{{background:#fff8c5;border:1px solid #d4a72c;padding:.6rem .9rem;border-radius:6px}}.small{{color:#57606a;font-size:.85rem}}details{{margin:.8rem 0}}</style></head><body>
 <h1>RailMotion v1.0 <span style="font-size:1rem;color:#57606a">preliminary research prototype</span></h1>
 <p class="small">Trend-change screening of public Copernicus EGMS ground-motion data (L2b 2020–2025, LOS) along the Rheintalbahn, Karlsruhe Hbf – Offenburg, ranking 284 segments of 250 m for human review. Research prototype by Muhammed Riyas C.T. Not a safety assessment.</p>
-<p class="small"><b>This is a static results page.</b> An interactive version (corridor selection, uploads, plots, exports) is not implemented yet.</p>
+<p class="small"><a href="report.html">Read the short technical report</a> · <a href="{GH}/blob/main/reports/RailMotion_v1_report.pdf">Report (PDF)</a> · <a href="{GH}">Code on GitHub</a> (MIT licence) · <a href="{GH}/releases">Releases</a>. <b>This is a static results page.</b> An interactive version (corridor selection, uploads, plots, exports) is not implemented yet.</p>
 <div class="note"><b>Main result.</b> In a pre-registered blind review of 100 segments by one independent InSAR reviewer, no segment received segment-level support for a sustained rate change. Precision@10 and @25 were 0 for both rankings, so the evidence-based ranking (Rank B) showed <b>no demonstrated improvement</b> over the detector-only ranking (Rank A). This does not establish that the rankings are equivalent, and it does not show that no deformation is present.</div>
 <h2>Question</h2>
 <p>Do neighbouring-point and cross-geometry evidence (Rank B) rank 250 m rail segments for review better than point-level change detection alone (Rank A)?</p>
 <h2>Method in brief</h2>
 <ul><li>Detector: one-break piecewise-linear + annual term per EGMS point, BIC selection; candidate = dBIC ≥ 10, |Δv<sub>LOS</sub>| ≥ 3 mm/yr, break ≥ 6 months from either end.</li>
-<li>Rank A = strongest point in the segment. Rank B = detector strength plus candidate share, neighbour agreement and cross-geometry agreement (equal-weight percentiles). Frozen 11 Nov 2026 before any review case was chosen.</li>
+<li>Rank A = strongest point in the segment. Rank B = P(Score A) × (0.5 + 0.5 E), with E = [P(candidate share) + P(neighbour agreement) + P(cross-geometry agreement)] / 3 and P the percentile across segments. The three evidence terms have equal weights; detector strength enters multiplicatively. Frozen 11 Nov 2026 before any review case was chosen.</li>
 <li>Review set: 100 segments (union of both top-25 lists = 36, the 20 lowest Rank B segments, 44 random). Opaque IDs, shuffled, no scores or ranks shown.</li>
 <li>Protocol and two amendments committed 11–17 Nov 2026, before the packet was sent; label file hashed and committed before the case key was joined.</li>
 <li>Reviewer: Dr Yuan-Kai (Kai) Liu, Stanford University (7 years InSAR, PS/SBAS). Two judgements per case: segment-level (several nearby traces) and individual-trace, each YES / NO / UNSURE.</li></ul>
@@ -32,9 +33,9 @@ table{{border-collapse:collapse;font-size:.9rem;margin:.6rem 0}}td,th{{border:1p
 <table><tr><th rowspan=2>k</th><th colspan=4>Primary: segment-level YES / k</th><th colspan=4>Sensitivity S-IT: segment YES or trace YES / k (descriptive)</th></tr>
 <tr><th>A</th><th>B</th><th>B − A</th><th>95 % block bootstrap</th><th>A</th><th>B</th><th>B − A</th><th>95 % block bootstrap</th></tr>{row(10)}{row(25)}</table>
 <p class="small">Bootstrap: 2,000 resamples of {b['n_blocks']} corridor blocks (8 segments ≈ 2 km), seed 20261111. Intervals are descriptive and wide at k ≤ 25. The primary interval [0, 0] is degenerate: every reviewed segment is labelled NO, so it does not establish equivalence and does not capture uncertainty from reviewer judgement or case selection. The S-IT difference is descriptive; it is insufficient to demonstrate improved ranking.</p>
-<p>Ten cases received an individual-trace YES; one of them is in a top-25 list (Rank B top 10), and four are among the 20 lowest-ranked comparison cases. Per-case labels, the case-to-segment key and the full rankings are kept private while a second blind review is pending.</p>
+<p>Ten cases received an individual-trace YES; one of them is in a top-25 list (Rank B top 10), and four are among the 20 lowest-ranked comparison cases. Per-case results and the analysis code are in the <a href="{GH}">GitHub repository</a>.</p>
 <h2>Limitations</h2>
-<ul><li>One reviewer. A second independent reviewer is being recruited (planned v1.1, reported separately with agreement).</li>
+<ul><li>v1.0 uses one reviewer; additional reviews will be reported separately.</li>
 <li>The reviewer reported about 15 minutes in total (about 9 s per case), against an estimate of 2–3 hours. Disclosed; it does not by itself invalidate the labels.</li>
 <li>Labels are visual segment-level support from plots, not physical ground truth. The reviewer could not verify exact proximity of individual traces.</li>
 <li>The case set is enriched and not representative of all 284 segments; no population precision is claimed.</li>

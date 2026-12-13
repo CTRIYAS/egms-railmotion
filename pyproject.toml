@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "railmotion"
-version = "1.0.0"
+version = "1.0.1"
 description = "Trend-change screening of EGMS ground motion along railway corridors"
 license = "MIT"
 requires-python = ">=3.10"
