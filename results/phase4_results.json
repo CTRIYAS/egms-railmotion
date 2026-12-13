@@ -1,5 +1,23 @@
 {
  "n_cases": 100,
+ "inputs": {
+  "review_form_sha256": "09f3b226ffab3803083f82aa4515309f50ff4d49b40f4cb30ca2e3e4fd2f3762",
+  "key_sha256": "6b3fd1aa123aa9d07198e97ba810f8227c8187171f4f4bfaf7528b947d267ea3",
+  "reviewer": "reviewer 1 (primary)"
+ },
+ "validation": {
+  "rows": 100,
+  "blank_with_reason": [],
+  "rows_with_reason": 14,
+  "segment_counts": {
+   "NO": 100
+  },
+  "individual_trace_counts": {
+   "NO": 88,
+   "YES": 10,
+   "UNSURE": 2
+  }
+ },
  "case_set_check": {
   "topA25": 25,
   "topB25": 25,
@@ -577,10 +595,5 @@
    "it": "UNSURE"
   }
  ],
- "interpretation_rule_6_5": "no demonstrated improvement (inconclusive)",
- "inputs": {
-  "review_form_sha256": "09f3b226ffab3803083f82aa4515309f50ff4d49b40f4cb30ca2e3e4fd2f3762",
-  "key_sha256": "6b3fd1aa123aa9d07198e97ba810f8227c8187171f4f4bfaf7528b947d267ea3",
-  "reviewer": "reviewer 1 (primary)"
- }
+ "interpretation_rule_6_5": "no demonstrated improvement (inconclusive)"
 }

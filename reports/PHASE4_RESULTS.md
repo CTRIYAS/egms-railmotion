@@ -1,6 +1,6 @@
 # Phase 4 results: Rank A vs Rank B, reviewer 1 (v1.0)
 
-Date 13 Dec 2026. Analysis run 9 Dec 2026 exactly as fixed in [PHASE4_HUMAN_REVIEW_PROTOCOL.md](PHASE4_HUMAN_REVIEW_PROTOCOL.md) §6 and Amendments 1–2. Machine-readable output: [`results/phase4_results.json`](../results/phase4_results.json), produced by [`scripts/run_phase4_analysis.py`](../scripts/run_phase4_analysis.py) (labels mapped and validated by [`scripts/phase4_map_validate.py`](../scripts/phase4_map_validate.py)).
+Date 13 Dec 2026. Analysis run 9 Dec 2026 exactly as fixed in [PHASE4_HUMAN_REVIEW_PROTOCOL.md](PHASE4_HUMAN_REVIEW_PROTOCOL.md) §6 and Amendments 1–2. Machine-readable output: [`results/phase4_results.json`](../results/phase4_results.json), written directly by [`scripts/run_phase4_analysis.py`](../scripts/run_phase4_analysis.py) from the raw form and the key. The script checks both input hashes, validates the form strictly with [`scripts/phase4_map_validate.py`](../scripts/phase4_map_validate.py) (it stops on a wrong header, a duplicate, missing or unknown case ID, or an invalid label) and writes no reviewer comments.
 
 **Labels are one reviewer's visual segment-level support, judged from plots. They are not physical ground truth and not independent confirmation of exact neighbour agreement. Values are LOS. Nothing here is a safety assessment.**
 
@@ -8,7 +8,7 @@ Date 13 Dec 2026. Analysis run 9 Dec 2026 exactly as fixed in [PHASE4_HUMAN_REVI
 - The reviewer gave **no segment-level YES in any of the 100 cases**. Primary precision@10 and @25 are 0 for both rankings.
 - By the interpretation rule (§6.5) the result is **no demonstrated improvement (inconclusive)**. With zero positives the primary metric cannot separate the rankings; this does not establish that the rankings are equivalent.
 - The reviewer found no segment-level support under the review definition in this packet. This does not prove that no deformation is present.
-- Sensitivity S-IT (segment YES or individual-trace YES, denominator k) is descriptive only: B 1/10 and 1/25, A 0/10 and 0/25. The single positive is R003 (segment 213). Bootstrap intervals include 0.
+- Sensitivity S-IT (segment YES or individual-trace YES, denominator k) is descriptive only: B 1/10 and 1/25, A 0/10 and 0/25. The single positive is R003 (segment 213). Bootstrap intervals include 0, and the descriptive advantage is insufficient to demonstrate improved ranking.
 - 10 cases received an individual-trace YES; only one of them is in any top-25 list, and four are among the 20 lowest Rank B comparison cases.
 
 ## Reviewer and inputs
@@ -37,6 +37,8 @@ The 3 × 3 cross-table of segment-level by individual-trace labels has non-zero 
 | 10 | 0/10 | 0/10 | 0 | [0, 0] |
 | 25 | 0/25 | 0/25 | 0 | [0, 0] |
 
+**The [0, 0] intervals are degenerate:** every reviewed segment is labelled NO, so every resample gives 0 for both rankings. They do not show that the rankings are equivalent, and they do not capture uncertainty from reviewer judgement or case selection; the block bootstrap resamples corridor blocks only.
+
 Ambiguity bounds [yes/k, (yes+unsure)/k] are [0, 0] for every list. Sensitivities (unsure as yes; unsure excluded) are identical. Same-track neighbour agreement (D2) was not computed.
 
 Discordant cases (in one top-k list only) are all segment-level NO: k = 10, 7 per side; k = 25, 11 per side (listed in the JSON).
@@ -47,7 +49,7 @@ Discordant cases (in one top-k list only) are all segment-level NO: k = 10, 7 pe
 | 10 | 0/10 | 1/10 | +0.10 | [0, 0.375] |
 | 25 | 0/25 | 1/25 | +0.04 | [0, 0.15] |
 
-S-IT cannot by itself support "Rank B improves prioritisation", and a single positive case does not favour B. Ambiguity bounds equal the point values (no UNSURE in any top-k list). Bootstrap: corridor blocks `seg_id // 8` (≈ 2 km), 34 blocks containing reviewed cases, 2,000 resamples, seed 20261111 (`numpy.random.default_rng`); no resample had an empty top-k list.
+S-IT cannot by itself support "Rank B improves prioritisation"; the descriptive advantage is insufficient to demonstrate improved ranking. Ambiguity bounds equal the point values (no UNSURE in any top-k list). Bootstrap: corridor blocks `seg_id // 8` (≈ 2 km), 34 blocks containing reviewed cases, 2,000 resamples, seed 20261111 (`numpy.random.default_rng`); no resample had an empty top-k list.
 
 ## Where the individual-trace YES / UNSURE cases sit
 | Case | Segment | Rank A | Rank B | Trace label | Low comparison |
@@ -81,3 +83,11 @@ These are 10 cases with an individual-trace YES, not necessarily 10 distinct tra
 
 ## Deviations from the protocol
 None in the analysis. Choices not spelled out in the protocol: the RNG implementation, and that resamples with an empty top-k list would be dropped (none were).
+
+## Reproduction and tests
+```bash
+pip install -e .[dev]
+python scripts/run_phase4_analysis.py review_form.csv key.csv results/phase4_results.json
+pytest -q
+```
+The raw form and key are kept outside the repository; the script refuses inputs whose SHA-256 differs from the committed values. Test record is in the section below.

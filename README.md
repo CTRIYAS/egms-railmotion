@@ -17,21 +17,29 @@ review better than point-level change detection alone?
 | Ranking | Rank A = detector only; Rank B = detector + evidence (fixed rule, no training) |
 | Evaluation | Pre-registered blind review of 100 segments by an independent InSAR reviewer; precision@10/25 with corridor-block bootstrap |
 
-## Status: v1.0 (13 Dec 2026)
+## Status: v1.0, preliminary research prototype (13 Dec 2026)
+RailMotion has **not demonstrated effective segment prioritisation**. Its value is the reproducible workflow, the transparent pre-registered evaluation and an honest negative result.
+
 **Result:** in a pre-registered blind review of 100 segments by one independent InSAR reviewer, no segment received segment-level support for a sustained rate change. Precision@10/25 is 0 for both rankings, so **Rank B shows no demonstrated improvement over Rank A** (inconclusive; this does not show the rankings are equivalent, nor that no deformation is present). Details: [`reports/PHASE4_RESULTS.md`](reports/PHASE4_RESULTS.md). Short report: [`reports/RailMotion_v1_report.md`](reports/RailMotion_v1_report.md).
 
 - [x] Phase 1 feasibility on real EGMS data: GO ([`PHASE1_SUMMARY.md`](reports/PHASE1_SUMMARY.md))
 - [x] Phase 2 detector calibration, diagnostics, PELT benchmark; baseline frozen at 7060ca5 ([`PHASE2_DECISIONS.md`](reports/PHASE2_DECISIONS.md))
 - [x] Phase 3 LightGBM detector benchmark on synthetic breaks, spatial CV ([`PHASE3_LIGHTGBM_RESULTS.md`](reports/PHASE3_LIGHTGBM_RESULTS.md)); not used by Rank A/B
 - [x] Phase 4 blind human review protocol + amendments, label freeze, Rank A vs B ([`PHASE4_HUMAN_REVIEW_PROTOCOL.md`](reports/PHASE4_HUMAN_REVIEW_PROTOCOL.md), [`PHASE4_RESULTS.md`](reports/PHASE4_RESULTS.md))
-- [x] Phase 5 static Hugging Face Space (private for now)
+- [x] Phase 5 Hugging Face Space: a **static results page** (private for now); the interactive version (corridor selection, uploads, plots, exports) is not implemented
 - [x] Phase 6 short technical report
 - [ ] v1.1: second independent reviewer, reported separately with agreement
 
+## Roadmap
+1. **Freeze the method** (detector, evidence, Rank A/B, protocol) while the second blind review is pending. Per-case labels, the case key and detailed rankings stay private on GitHub and Hugging Face until it is complete, so as not to compromise its blinding.
+2. **v1.1:** report reviewer 2 separately, with agreement counts and Cohen's κ per field. If both reviewers give only NO in a field, report the agreement counts and state that κ is undefined.
+3. **Then investigate the detector's excess triggers** (26.75 % of real series flagged vs ≤ 3.2 % under the tested nulls; an unexplained discrepancy, not a measured false-positive rate): steps, temporary excursions, seasonal mismatch, correlated noise. The question is whether the detector finds the sustained slope changes the review definition asks experts to recognise.
+4. Any revised detector or ranking treats these 100 cases as development data and is evaluated on new held-out cases. No tuning of Rank B and no further ML before step 3.
+
 ## Quick start
 ```bash
-pip install -e .[dev]
-pytest            # synthetic end-to-end test
+pip install -e .[dev,ml]
+pytest            # 76 tests incl. Phase 3 LightGBM and Phase 4 form validation
 ```
 Real data: open `notebooks/01_feasibility.ipynb` in Google Colab. OSM geometry comes from Geofabrik extracts; EGMS ZIPs are downloaded from the EGMS Explorer (not stored in this repo).
 

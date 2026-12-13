@@ -1,10 +1,10 @@
 ---
-title: "RailMotion v1.0: does neighbour and cross-geometry evidence improve review prioritisation of EGMS trend changes along a rail corridor?"
+title: "RailMotion v1.0 (preliminary research prototype): does neighbour and cross-geometry evidence improve review prioritisation of EGMS trend changes along a rail corridor?"
 author: "Muhammed Riyas C.T."
 date: "13 December 2026"
 ---
 
-**Short technical report.** Research prototype; not a safety assessment. Values are line-of-sight (LOS) displacement rates. Code, protocol and results: github.com/CTRIYAS/egms-railmotion (v1.0).
+**Short technical report, v1.0 preliminary research prototype.** Its value is a reproducible workflow, a transparent pre-registered evaluation and an honest negative result; it has not demonstrated effective segment prioritisation. Not a safety assessment. Values are line-of-sight (LOS) displacement rates. Code, protocol and results: github.com/CTRIYAS/egms-railmotion (v1.0).
 
 ## 1. Question
 Public European Ground Motion Service (EGMS) data give millions of InSAR time series, too many to inspect by eye. A screening tool can rank short track sections for human review. RailMotion asks one bounded question: **do neighbouring-point and cross-geometry evidence (Rank B) rank 250 m rail segments for review better than point-level change detection alone (Rank A)?**
@@ -36,12 +36,13 @@ Public European Ground Motion Service (EGMS) data give millions of InSAR time se
 
 - Across all 100 cases, the segment-level label was NO 100 times. Ten cases had an individual-trace YES and two were UNSURE.
 - B − A is 0 at both k for the primary metric. For S-IT it is +0.10 (95 % block bootstrap [0, 0.375]) at k = 10 and +0.04 ([0, 0.15]) at k = 25. The bootstrap used 34 blocks of about 2 km and 2,000 resamples.
-- The single S-IT positive in any top list is segment 213 (Rank B 8, Rank A 44). Four of the ten trace-YES cases are among the 20 lowest-ranked comparison segments.
+- The single S-IT positive in any top list is in Rank B's top 10 and not in Rank A's top 25. Four of the ten trace-YES cases are among the 20 lowest-ranked comparison segments.
+- The primary bootstrap interval [0, 0] is degenerate: every reviewed segment is labelled NO. It does not establish equivalence, and it does not capture uncertainty from reviewer judgement or case selection.
 
-**Conclusion.** Rank B shows **no demonstrated improvement** over Rank A (inconclusive). The reviewer found no segment-level support under the review definition anywhere in the packet, so the primary metric cannot separate the rankings. This does not establish that the rankings are equivalent, and it does not show that no deformation is present. One trace-level positive does not favour Rank B.
+**Conclusion.** Rank B shows **no demonstrated improvement** over Rank A (inconclusive). The reviewer found no segment-level support under the review definition anywhere in the packet, so the primary metric cannot separate the rankings. This does not establish that the rankings are equivalent, and it does not show that no deformation is present. The descriptive S-IT advantage of Rank B is insufficient to demonstrate improved ranking.
 
 ## 6. Interpretation
-At the thresholds used, the BIC detector flags far more real series than the noise models tested predict. Strong detections, whether ranked by single-point strength or with neighbour evidence added, did not look like multi-trace sustained rate changes to an expert. An earlier exploratory (non-blind) AI review suggested that many strong detections resemble steps, temporary excursions or boundary effects rather than sustained rate changes. That remains a hypothesis supported by visual examples. The useful next steps are better nulls and change models for the false-alarm excess, not retuning Rank B on these cases.
+At the thresholds used, the BIC detector flags far more real series (26.75 %) than the tested noise models predict (≤ 3.2 %). This is an unexplained discrepancy, not a measured real-world false-positive rate. Strong detections, whether ranked by single-point strength or with neighbour evidence added, did not look like multi-trace sustained rate changes to an expert. An earlier exploratory (non-blind) AI review suggested that many strong detections resemble steps, temporary excursions or boundary effects rather than sustained rate changes. That remains a hypothesis supported by visual examples. The next step is to establish whether the detector finds the sustained slope changes the review definition asks experts to recognise (steps, temporary excursions, seasonal mismatch, correlated noise), not to tune Rank B or add more ML. Any revised method treats these 100 cases as development data and needs new held-out cases.
 
 ## 7. Limitations
 - **One reviewer**, who reported about 15 minutes in total (about 9 s per case) against an estimated 2–3 hours. This is disclosed; it does not by itself invalidate the labels. A second independent reviewer is planned (v1.1) and will be reported separately, with agreement.

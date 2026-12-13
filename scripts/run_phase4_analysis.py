@@ -1,22 +1,45 @@
-"""Phase 4 pre-registered Rank A vs Rank B analysis (protocol §6 + Amendments 1-2)."""
-import csv, json, sys, hashlib
+"""Phase 4 pre-registered Rank A vs Rank B analysis (protocol §6 + Amendments 1-2).
+
+Writes the published results JSON directly. Verifies input hashes, validates the form
+strictly (scripts/phase4_map_validate.py) and the key, and never writes reviewer comments.
+
+Usage (reviewer 1, defaults are the hashes committed in reports/PHASE4_LABEL_FREEZE.md
+and the protocol):
+    python scripts/run_phase4_analysis.py review_form.csv key.csv results/phase4_results.json
+For another reviewer pass --form-sha256 <hash committed before the key join>.
+"""
+import argparse, csv, json, os, sys
 from collections import Counter
 import numpy as np
-labels_csv, key_csv, out_json = sys.argv[1:4]
-key = {r['case_id']: r for r in csv.DictReader(open(key_csv))}
-lab = {r['case_id']: r for r in csv.DictReader(open(labels_csv))}
-assert set(key) == set(lab) and len(key) == 100
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from phase4_map_validate import CASE_IDS, ValidationError, check_hash, load_form
+
+ap = argparse.ArgumentParser()
+ap.add_argument("form"); ap.add_argument("key"); ap.add_argument("out")
+ap.add_argument("--form-sha256", default="09f3b226ffab3803083f82aa4515309f50ff4d49b40f4cb30ca2e3e4fd2f3762")
+ap.add_argument("--key-sha256", default="6b3fd1aa123aa9d07198e97ba810f8227c8187171f4f4bfaf7528b947d267ea3")
+ap.add_argument("--reviewer", default="reviewer 1 (primary)")
+a = ap.parse_args()
+key_sha = check_hash(a.key, a.key_sha256, "case key")
+recs, form_summary = load_form(a.form, a.form_sha256)
+krows = list(csv.DictReader(open(a.key)))
+kids = [r["case_id"] for r in krows]
+if sorted(kids) != CASE_IDS or len(set(r["seg_id"] for r in krows)) != len(krows):
+    raise ValidationError("case key: case IDs must be R001-R100 exactly once, segment IDs unique")
+key = {r["case_id"]: r for r in krows}
+lab = {r["case_id"]: r for r in recs}
 cases = []
 for cid, k in key.items():
     l = lab[cid]
     cases.append(dict(case_id=cid, seg_id=int(k['seg_id']), rank_A=float(k['rank_A']), rank_B=float(k['rank_B']),
-        low=k['low_comparison'] == 'True', seg=l['segment_label'], it=l['individual_trace_label'],
-        comment=l['reviewer_comment'].strip()))
+        low=k['low_comparison'] == 'True', seg=l['segment_label'], it=l['individual_trace_label']))
 def pos_primary(c): return c['seg'] == 'YES'
 def pos_sit(c): return c['seg'] == 'YES' or c['it'] == 'YES'
 def unsure_sit(c): return (not pos_sit(c)) and ('UNSURE' in (c['seg'], c['it']))
 def top(R, k): return [c for c in cases if c['rank_' + R] <= k]
 out = {'n_cases': len(cases)}
+out['inputs'] = {'review_form_sha256': form_summary['review_form_sha256'], 'key_sha256': key_sha, 'reviewer': a.reviewer}
+out['validation'] = {k: v for k, v in form_summary.items() if k != 'review_form_sha256'}
 # sanity on the case set
 tA, tB = {c['case_id'] for c in top('A', 25)}, {c['case_id'] for c in top('B', 25)}
 out['case_set_check'] = dict(topA25=len(tA), topB25=len(tB), union=len(tA | tB), shared=len(tA & tB),
@@ -26,7 +49,13 @@ res = {}
 for k in (10, 25):
     for R in 'AB':
         T = top(R, k)
-        assert len(T) == k, (R, k, len(T))
+        if len(T) != k:
+            raise ValidationError(f'{R} top-{k} has {len(T)} reviewed cases, expected {k}')
+        miss = sum(c['seg'] is None for c in T), sum(c['it'] is None for c in T)
+        if any(miss):
+            # §6.2 / A3: the metric is 'not computed' when a top-k label is missing; this
+            # script does not implement partial reporting, so stop rather than guess.
+            raise SystemExit(f'{R}@{k}: missing labels (segment, trace) = {miss}; report as not computed')
         seg_c = Counter(c['seg'] for c in T); it_c = Counter(c['it'] for c in T)
         p = sum(map(pos_primary, T)); ps = sum(map(pos_sit, T)); us = sum(map(unsure_sit, T))
         res[f'{R}@{k}'] = dict(
@@ -73,11 +102,10 @@ out['cross_table'] = {'all_100': xt(cases), 'A@10': xt(top('A', 10)), 'B@10': xt
                       'low_comparison_20': xt([c for c in cases if c['low']])}
 out['label_counts'] = {'all_100': {'segment': dict(Counter(c['seg'] for c in cases)), 'individual_trace': dict(Counter(c['it'] for c in cases))},
                        'low_comparison_20': {'segment': dict(Counter(c['seg'] for c in cases if c['low'])), 'individual_trace': dict(Counter(c['it'] for c in cases if c['low']))}}
-out['individual_trace_yes_or_unsure_cases'] = [dict(case_id=c['case_id'], seg_id=c['seg_id'], rank_A=c['rank_A'], rank_B=c['rank_B'], low=c['low'], it=c['it'], comment=c['comment'])
+out['individual_trace_yes_or_unsure_cases'] = [dict(case_id=c['case_id'], seg_id=c['seg_id'], rank_A=c['rank_A'], rank_B=c['rank_B'], low=c['low'], it=c['it'])
                                                 for c in sorted(cases, key=lambda c: c['rank_B']) if c['it'] != 'NO']
-s = sorted(range(100), key=lambda i: 0)
 pr = (out['metrics']['B-A@10']['primary'] > 0 and out['metrics']['B-A@25']['primary'] > 0 and out['bootstrap']['primary@25']['ci95'][0] > 0)
 neg = out['metrics']['B-A@10']['primary'] < 0 and out['metrics']['B-A@25']['primary'] < 0
 out['interpretation_rule_6_5'] = 'Rank B improves prioritisation' if pr else ('no demonstrated improvement (negative)' if neg else 'no demonstrated improvement (inconclusive)')
-json.dump(out, open(out_json, 'w'), indent=1)
-print(json.dumps(out, indent=1))
+json.dump(out, open(a.out, 'w'), indent=1)
+print(json.dumps({k: out[k] for k in ('inputs', 'validation', 'interpretation_rule_6_5')}, indent=1))
